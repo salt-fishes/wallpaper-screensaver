@@ -1,0 +1,642 @@
+.screensaver-app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  cursor: none;
+  user-select: none;
+}
+
+.screensaver-empty {
+  background: #000;
+}
+
+/* ========== Wallpaper Layer ========== */
+.wallpaper-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.wallpaper-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 1s ease-in-out;
+}
+
+/* ========== Ken Burns 效果 ========== */
+.wallpaper-img.ken-burns {
+  will-change: transform;
+}
+
+@keyframes kenBurns {
+  0% {
+    transform: scale(var(--kb-sx, 1.08)) translate(var(--kb-tx, 0%), var(--kb-ty, 0%));
+  }
+  100% {
+    transform: scale(var(--kb-ex, 1.15)) translate(var(--kb-ttx, -3%), var(--kb-tty, -3%));
+  }
+}
+
+.wallpaper-img.visible {
+  opacity: 1;
+}
+
+.wallpaper-img.hidden {
+  opacity: 0;
+}
+
+/* Image fit modes */
+.wallpaper-img.fit-contain {
+  object-fit: contain;
+}
+
+.wallpaper-img.fit-stretch {
+  object-fit: fill;
+}
+
+/* ========== Transition: Zoom ========== */
+.transition-zoom .wallpaper-img.visible {
+  animation: zoomIn 1s ease-in-out forwards;
+}
+
+.transition-zoom .wallpaper-img.hidden {
+  animation: zoomOut 1s ease-in-out forwards;
+}
+
+@keyframes zoomIn {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes zoomOut {
+  from { transform: scale(1); opacity: 1; }
+  to { transform: scale(1.1); opacity: 0; }
+}
+
+/* ========== Transition: Slide ========== */
+.transition-slide .wallpaper-img.visible {
+  animation: slideIn 1s ease-in-out forwards;
+}
+
+.transition-slide .wallpaper-img.hidden {
+  animation: slideOut 1s ease-in-out forwards;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideOut {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(-100%); opacity: 0; }
+}
+
+/* ========== Transition: Blur ========== */
+.transition-blur .wallpaper-img.visible {
+  animation: blurIn 1s ease-in-out forwards;
+}
+
+.transition-blur .wallpaper-img.hidden {
+  animation: blurOut 1s ease-in-out forwards;
+}
+
+@keyframes blurIn {
+  from { filter: blur(20px); opacity: 0; }
+  to { filter: blur(0); opacity: 1; }
+}
+
+@keyframes blurOut {
+  from { filter: blur(0); opacity: 1; }
+  to { filter: blur(20px); opacity: 0; }
+}
+
+/* ========== Wallpaper Filters ========== */
+.wallpaper-layer.filter-dim {
+  filter: brightness(var(--filter-value, 0.7));
+}
+
+.wallpaper-layer.filter-blur {
+  filter: blur(var(--filter-value, 10px));
+}
+
+.wallpaper-layer.filter-grayscale {
+  filter: grayscale(var(--filter-value, 1));
+}
+
+.wallpaper-layer.filter-sepia {
+  filter: sepia(var(--filter-value, 0.7));
+}
+
+.wallpaper-layer.filter-saturate {
+  filter: saturate(var(--filter-value, 1.8));
+}
+
+.wallpaper-layer.filter-contrast {
+  filter: contrast(var(--filter-value, 1.5)) brightness(var(--filter-brightness, 0.9));
+}
+
+.wallpaper-layer.filter-cool {
+  filter: hue-rotate(var(--filter-value, 20deg)) saturate(var(--filter-sat, 0.9)) brightness(var(--filter-bright, 0.95));
+}
+
+.wallpaper-layer.filter-warm {
+  filter: hue-rotate(var(--filter-value, -15deg)) saturate(var(--filter-sat, 1.1)) brightness(var(--filter-bright, 1.05));
+}
+
+.wallpaper-layer.filter-invert {
+  filter: invert(var(--filter-value, 0.85)) hue-rotate(180deg);
+}
+
+.wallpaper-layer.filter-vignette::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 50%, var(--vignette-color, rgba(0, 0, 0, 0.4)) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.wallpaper-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ========== Clock Layer ========== */
+.clock-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.clock-container {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 60px;
+  border-radius: 24px;
+  pointer-events: auto;
+  cursor: none;
+  transition: border-radius 0.4s ease, background 0.4s ease, backdrop-filter 0.4s ease, box-shadow 0.4s ease;
+}
+
+.clock-container.dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+/* ========== Clock Alignment ========== */
+.clock-align-center {
+  align-items: center;
+  text-align: center;
+}
+
+.clock-align-left {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.clock-align-right {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.clock-align-left .clock-time,
+.clock-align-left .clock-date,
+.clock-align-left .clock-lunar,
+.clock-align-left .clock-weather,
+.clock-align-left .clock-quote,
+.clock-align-left .clock-battery {
+  text-align: left;
+}
+
+.clock-align-right .clock-time,
+.clock-align-right .clock-date,
+.clock-align-right .clock-lunar,
+.clock-align-right .clock-weather,
+.clock-align-right .clock-quote,
+.clock-align-right .clock-battery {
+  text-align: right;
+}
+
+.clock-align-left .clock-weather,
+.clock-align-left .clock-battery {
+  justify-content: flex-start;
+}
+
+.clock-align-right .clock-weather,
+.clock-align-right .clock-battery {
+  justify-content: flex-end;
+}
+
+.clock-align-left .info-separator {
+  margin-left: 0;
+}
+
+.clock-align-right .info-separator {
+  margin-right: 0;
+}
+
+/* ========== Clock Themes ========== */
+/* 新增主题只需在此添加 .clock-theme-xxx 类 */
+
+/* ─── 极简组 · 零 GPU ─── */
+
+/* 瑞士：极细字，无背景 */
+.clock-container.clock-theme-swiss {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  box-shadow: none;
+  padding: 20px 40px;
+}
+.clock-container.clock-theme-swiss .clock-time {
+  font-weight: var(--t-weight, 200);
+  letter-spacing: -0.02em;
+  text-shadow: 0 1px 8px rgba(0,0,0,0.4);
+}
+.clock-container.clock-theme-swiss .clock-date {
+  font-weight: var(--t-weight, 200);
+  font-size: 22px;
+  letter-spacing: var(--t-spacing, 4px);
+  text-transform: uppercase;
+  opacity: 0.7;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.3);
+}
+
+/* 终端：等宽，边框窗口 */
+.clock-container.clock-theme-mono {
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: calc(var(--t-border, 1) * 1px) solid var(--t-accent, #00FF66);
+  border-radius: 4px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.5), inset 0 0 15px rgba(0,255,102,0.05);
+  padding: 24px 36px;
+  font-family: 'SF Mono', 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+}
+.clock-container.clock-theme-mono .clock-time,
+.clock-container.clock-theme-mono .clock-date {
+  color: var(--t-accent, #00FF66);
+  font-family: 'SF Mono', 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+  text-shadow: 0 0 8px var(--t-accent, #00FF66);
+}
+.clock-container.clock-theme-mono .clock-date {
+  font-size: 22px;
+  letter-spacing: 0.15em;
+}
+
+/* 描边：镂空文字 */
+.clock-container.clock-theme-outline {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  box-shadow: none;
+  padding: 20px 40px;
+}
+.clock-container.clock-theme-outline .clock-time {
+  color: transparent !important;
+  -webkit-text-stroke: var(--t-stroke-w, 2px) var(--text-color, #fff);
+  font-weight: 900;
+  text-shadow: 0 0 calc(var(--t-glow, 1) * 30px) rgba(255,255,255, calc(var(--t-glow, 1) * 0.15));
+}
+.clock-container.clock-theme-outline .clock-date {
+  color: transparent !important;
+  -webkit-text-stroke: 1px var(--text-color, rgba(255,255,255,0.6));
+  font-size: 22px;
+}
+
+/* 海报：超大致密字 */
+.clock-container.clock-theme-poster {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  box-shadow: none;
+  padding: 10px 20px;
+}
+.clock-container.clock-theme-poster .clock-time {
+  font-family: 'Arial Narrow', 'Helvetica Neue Condensed', 'Microsoft YaHei', sans-serif;
+  font-weight: 900;
+  font-stretch: condensed;
+  transform: scaleX(calc(var(--t-condense, 85) / 100));
+  transform-origin: center;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+}
+.clock-container.clock-theme-poster .clock-date {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+/* ─── 均衡组 · 低 GPU ─── */
+
+/* 黑色电影：黑色底栏 */
+.clock-container.clock-theme-noir {
+  background: rgba(0, 0, 0, calc(var(--t-bg-opacity, 75) / 100));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  padding: 28px 48px;
+  border-radius: 4px;
+}
+.clock-container.clock-theme-noir .clock-time,
+.clock-container.clock-theme-noir .clock-date {
+  text-shadow: 0 0 10px rgba(0,0,0,0.3), 0 1px 3px rgba(0,0,0,0.5);
+}
+
+/* 羊皮纸：温暖纸感 */
+.clock-container.clock-theme-paper {
+  background: var(--t-bg, #F5E6C8);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  padding: 24px 40px;
+  border-radius: 8px;
+}
+.clock-container.clock-theme-paper .clock-time,
+.clock-container.clock-theme-paper .clock-date {
+  text-shadow: none;
+}
+
+/* 粗野：混凝土实底，硬边 */
+.clock-container.clock-theme-brutalist {
+  background: #B8B8B8;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: var(--t-border-w, 3px) solid var(--t-border-c, #333);
+  border-radius: 0;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+  padding: 20px 36px;
+}
+.clock-container.clock-theme-brutalist .clock-time {
+  font-weight: 800;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+.clock-container.clock-theme-brutalist .clock-date {
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+/* 水墨：半透明底，书法衬线 */
+.clock-container.clock-theme-ink {
+  background: rgba(20, 20, 30, calc(var(--t-bg-opacity, 50) / 100));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  padding: 24px 44px;
+  border-radius: 12px;
+}
+.clock-container.clock-theme-ink .clock-time {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+.clock-container.clock-theme-ink .clock-date {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.3);
+}
+
+/* ─── 华丽组 · 高 GPU ─── */
+
+/* 磨砂：经典毛玻璃 */
+.clock-container.clock-theme-frosted {
+  background: var(--glass-bg, rgba(255,255,255,0.08));
+  backdrop-filter: blur(var(--glass-blur, 28px)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 28px)) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
+}
+
+/* 极光：流动渐变 */
+.clock-container.clock-theme-aurora {
+  background: linear-gradient(135deg, rgba(0,255,136,0.12), rgba(136,0,255,0.1), rgba(0,200,255,0.08));
+  background-size: 300% 300%;
+  backdrop-filter: blur(var(--glass-blur, 30px)) saturate(1.6);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 30px)) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.12);
+  animation: auroraShift var(--t-speed, 20s) ease infinite;
+}
+@keyframes auroraShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* 霓虹：赛博朋克发光 */
+.clock-container.clock-theme-neon {
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(calc(var(--glass-blur, 14px) * 0.5));
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur, 14px) * 0.5));
+  border: 1px solid var(--t-glow-c, #00FFFF);
+  box-shadow: 0 0 20px var(--t-glow-c, #00FFFF), inset 0 0 15px rgba(0,255,255,0.05);
+  border-radius: 20px;
+}
+.clock-container.clock-theme-neon .clock-time {
+  color: var(--t-glow-c, #00FFFF) !important;
+  text-shadow:
+    0 0 5px var(--t-glow-c, #00FFFF),
+    0 0 10px var(--t-glow-c, #00FFFF),
+    0 0 calc(20px * var(--t-glow-i, 3)) var(--t-glow-c, #00FFFF),
+    0 0 calc(40px * var(--t-glow-i, 3)) var(--t-glow-c, #00FFFF);
+}
+.clock-container.clock-theme-neon .clock-date {
+  color: var(--t-glow-c, #00FFFF) !important;
+  text-shadow:
+    0 0 5px var(--t-glow-c, #00FFFF),
+    0 0 calc(15px * var(--t-glow-i, 3)) var(--t-glow-c, #00FFFF);
+}
+
+/* 液态：水银镜面光泽 */
+.clock-container.clock-theme-liquid {
+  background: linear-gradient(135deg, var(--glass-bg-1, rgba(255,255,255,0.12)), var(--glass-bg-2, rgba(255,255,255,0.04)) 40%, var(--glass-bg-3, rgba(255,255,255,0.1)) 60%, var(--glass-bg-4, rgba(255,255,255,0.02)));
+  backdrop-filter: blur(var(--glass-blur, 40px)) saturate(1.8) brightness(1.1);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 40px)) saturate(1.8) brightness(1.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.25), inset 0 -1px 0 rgba(255,255,255,0.05), 0 0 0 1px rgba(255,255,255,0.05);
+  overflow: hidden;
+}
+.clock-container.clock-theme-liquid::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,calc(var(--t-sheen, 60) / 1000)) 0%, transparent 100%);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.clock-container.clock-theme-liquid .clock-time,
+.clock-container.clock-theme-liquid .clock-date {
+  text-shadow: 0 0 20px rgba(255,255,255,0.2), 0 2px 4px rgba(0,0,0,0.3);
+}
+
+/* ========== Clock Text (base) ========== */
+.clock-time {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Microsoft YaHei', sans-serif;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-align: center;
+  width: 100%;
+  text-shadow: 0 0 20px rgba(0,0,0,0.5), 0 0 40px rgba(0,0,0,0.3), 0 2px 4px rgba(0,0,0,0.4);
+}
+
+/* Font presets */
+.clock-time.font-serif,
+.clock-date.font-serif {
+  font-family: Georgia, 'Noto Serif SC', 'SimSun', 'Microsoft YaHei', serif;
+}
+
+.clock-time.font-mono,
+.clock-date.font-mono {
+  font-family: 'SF Mono', 'Cascadia Code', 'Consolas', 'Courier New', 'Microsoft YaHei', monospace;
+}
+
+.clock-time.font-elegant,
+.clock-date.font-elegant {
+  font-family: 'Playfair Display', Georgia, 'Noto Serif SC', 'Microsoft YaHei', serif;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.clock-time.font-condensed,
+.clock-date.font-condensed {
+  font-family: 'Arial Narrow', 'Helvetica Neue Condensed', 'Microsoft YaHei', sans-serif;
+  font-stretch: condensed;
+}
+
+.clock-date {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Microsoft YaHei', sans-serif;
+  font-weight: 600;
+  font-size: 28px;
+  margin-top: 16px;
+  letter-spacing: 0.08em;
+  text-align: center;
+  width: 100%;
+  text-shadow: 0 0 15px rgba(0,0,0,0.5), 0 0 30px rgba(0,0,0,0.3), 0 2px 4px rgba(0,0,0,0.4);
+}
+
+/* ========== Info Sections ========== */
+.clock-lunar {
+  font-size: 20px;
+  margin-top: 8px;
+  opacity: 0.85;
+  letter-spacing: 0.05em;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.clock-weather {
+  font-size: 20px;
+  margin-top: 8px;
+  opacity: 0.85;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.clock-quote {
+  font-size: 16px;
+  font-style: italic;
+  margin-top: 16px;
+  opacity: 0.7;
+  max-width: 400px;
+  text-align: center;
+  line-height: 1.5;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.clock-battery {
+  font-size: 16px;
+  margin-top: 12px;
+  opacity: 0.7;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.info-separator {
+  width: 40px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.2);
+  margin: 12px auto 0;
+}
+
+/* ========== Countdown ========== */
+.clock-countdowns {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.clock-countdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 18px;
+  opacity: 0.85;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.clock-countdown-item.today {
+  animation: countdownPulse 2s ease-in-out infinite;
+}
+
+@keyframes countdownPulse {
+  0%, 100% { opacity: 0.85; text-shadow: 0 0 8px currentColor, 0 1px 4px rgba(0, 0, 0, 0.4); }
+  50% { opacity: 1; text-shadow: 0 0 20px currentColor, 0 0 40px currentColor, 0 1px 4px rgba(0, 0, 0, 0.4); }
+}
+
+.clock-countdown-name {
+  font-weight: 600;
+}
+
+.clock-countdown-days {
+  opacity: 0.8;
+  font-size: 16px;
+}
+
+.clock-align-left .clock-countdowns {
+  align-items: flex-start;
+}
+
+.clock-align-left .clock-countdown-item {
+  justify-content: flex-start;
+}
+
+.clock-align-right .clock-countdowns {
+  align-items: flex-end;
+}
+
+.clock-align-right .clock-countdown-item {
+  justify-content: flex-end;
+}
