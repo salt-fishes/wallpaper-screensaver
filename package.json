@@ -1,6 +1,6 @@
 {
   "name": "wallpaper-screensaver",
-  "version": "3.1.1",
+  "version": "3.1.4",
   "description": "Wallpaper Screensaver - 闲置时全屏展示壁纸与数字时钟",
   "main": "main.js",
   "scripts": {
@@ -57,7 +57,7 @@
     "nsis": {
       "oneClick": false,
       "perMachine": false,
-      "allowElevation": true,
+      "allowElevation": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,

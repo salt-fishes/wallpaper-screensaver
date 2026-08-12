@@ -330,10 +330,7 @@
 .clock-container.clock-theme-poster .clock-time {
   font-family: 'Arial Narrow', 'Helvetica Neue Condensed', 'Microsoft YaHei', sans-serif;
   font-weight: 900;
-  font-stretch: condensed;
-  transform: scaleX(calc(var(--t-condense, 85) / 100));
-  transform-origin: center;
-  letter-spacing: -0.04em;
+  letter-spacing: calc((var(--t-condense, 85) - 100) * 0.002em);
   line-height: 0.9;
   text-shadow: 0 2px 12px rgba(0,0,0,0.5);
 }
@@ -526,7 +523,6 @@
 .clock-time.font-condensed,
 .clock-date.font-condensed {
   font-family: 'Arial Narrow', 'Helvetica Neue Condensed', 'Microsoft YaHei', sans-serif;
-  font-stretch: condensed;
 }
 
 .clock-date {
