@@ -13,6 +13,7 @@ const CHANGELOG = [
       { type: 'feature', text: '主题卡片使用真实字体与 CSS 渲染，不再是一组抽象小方块' },
       { type: 'feature', text: '性能模式与全屏预览 — 低端 GPU 可关闭毛玻璃/柔光/Ken Burns，一键进入真实屏保' },
       { type: 'feature', text: '关于页新增 GitHub 项目链接和检查更新，不展示个人邮箱' },
+      { type: 'improve', text: '底部实时预览只在壁纸源 / 视频设置 / 滤镜 / 时钟样式页显示，闲置时间、信息展示与通用页留出更多空间' },
       { type: 'improve', text: '切换主题只更换皮肤，保留用户调好的字号、对齐和位置；需要时再点「应用推荐布局」' },
       { type: 'improve', text: 'Ken Burns 重写 — 安全平移保证不露黑边，去掉来回摆动，换图缩放差更小' },
       { type: 'improve', text: '智能配色重写 — 按实际时钟区域采样，合成主题面板与滤镜，用对比度选色，支持视频抽帧' },

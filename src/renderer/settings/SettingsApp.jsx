@@ -24,6 +24,9 @@ const panels = [
   { id: 'general', label: '通用', icon: '⚙️' },
 ];
 
+// 只有会直接改变画面效果的页面才显示底部实时预览。
+const PANELS_WITH_PREVIEW = new Set(['wallpaper', 'video', 'filter', 'clock']);
+
 export default function SettingsApp() {
   const [activePanel, setActivePanel] = useState('wallpaper');
   const [animKey, setAnimKey] = useState(0);
@@ -102,27 +105,29 @@ export default function SettingsApp() {
               {renderPanel()}
             </div>
           </div>
-          <div className="settings-preview">
-            <div className="settings-preview-stage">
-              <PreviewBox />
-            </div>
-            <div className="settings-preview-meta">
-              <div className="settings-preview-eyebrow">实时预览</div>
-              <div className="settings-preview-name">{currentTheme.name}</div>
-              <div className="settings-preview-desc">{currentTheme.desc}</div>
-              <div className="settings-preview-tags">
-                <span className="settings-preview-gpu">{GPU_LABELS[currentTheme.tier]}</span>
-                <span className="settings-preview-tip">拖拽时钟调整位置</span>
+          {PANELS_WITH_PREVIEW.has(activePanel) && (
+            <div className="settings-preview">
+              <div className="settings-preview-stage">
+                <PreviewBox />
               </div>
-              <button
-                className="macos-btn macos-btn-primary settings-preview-fullscreen"
-                onClick={() => window.electronAPI?.startPreview?.()}
-              >
-                全屏预览
-              </button>
-              <p className="settings-preview-hint">移动鼠标或按任意键退出</p>
+              <div className="settings-preview-meta">
+                <div className="settings-preview-eyebrow">实时预览</div>
+                <div className="settings-preview-name">{currentTheme.name}</div>
+                <div className="settings-preview-desc">{currentTheme.desc}</div>
+                <div className="settings-preview-tags">
+                  <span className="settings-preview-gpu">{GPU_LABELS[currentTheme.tier]}</span>
+                  <span className="settings-preview-tip">拖拽时钟调整位置</span>
+                </div>
+                <button
+                  className="macos-btn macos-btn-primary settings-preview-fullscreen"
+                  onClick={() => window.electronAPI?.startPreview?.()}
+                >
+                  全屏预览
+                </button>
+                <p className="settings-preview-hint">移动鼠标或按任意键退出</p>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
       {showWelcome && (
