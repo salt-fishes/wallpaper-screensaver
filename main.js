@@ -11,6 +11,7 @@ const {
   protocol,
   net,
   powerMonitor,
+  shell,
 } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -418,6 +419,155 @@ function registerConfigHandlers() {
   });
 }
 
+// ========== 检查更新 IPC ==========
+const GITHUB_REPO = 'salt-fishes/wallpaper-screensaver';
+const GITHUB_REPO_URL = `https://github.com/${GITHUB_REPO}`;
+const GITHUB_RELEASES_URL = `${GITHUB_REPO_URL}/releases`;
+const LATEST_RELEASE_URL = `${GITHUB_RELEASES_URL}/latest`;
+
+function parseVersion(value) {
+  const match = String(value || '').trim().match(/^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?/i);
+  if (!match) return null;
+  return [
+    Number(match[1]),
+    Number(match[2] || 0),
+    Number(match[3] || 0),
+  ];
+}
+
+function isNewerVersion(candidate, current) {
+  const next = parseVersion(candidate);
+  const now = parseVersion(current);
+  if (!next || !now) return false;
+
+  for (let i = 0; i < 3; i += 1) {
+    if (next[i] > now[i]) return true;
+    if (next[i] < now[i]) return false;
+  }
+  return false;
+}
+
+// 不调用 GitHub API：/releases/latest 会 302 到 /releases/tag/vX，
+// 不受匿名 API 每小时 60 次的限流影响。
+function fetchLatestReleaseVersion(currentVersion) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    let timer = null;
+
+    const request = net.request({
+      url: LATEST_RELEASE_URL,
+      redirect: 'manual',
+      headers: {
+        'User-Agent': `WallpaperScreensaver/${currentVersion}`,
+      },
+    });
+
+    const finish = (callback, value) => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      try {
+        request.abort();
+      } catch {
+        // 请求可能已经结束。
+      }
+      callback(value);
+    };
+
+    timer = setTimeout(() => {
+      const error = new Error('请求超时');
+      error.name = 'TimeoutError';
+      finish(reject, error);
+    }, 10000);
+
+    request.on('redirect', (_statusCode, _method, redirectUrl) => {
+      const match = String(redirectUrl).match(/\/releases\/tag\/([^/?#]+)/);
+      if (!match) {
+        finish(resolve, { latestVersion: null, releaseUrl: GITHUB_RELEASES_URL });
+        return;
+      }
+
+      finish(resolve, {
+        latestVersion: decodeURIComponent(match[1]).replace(/^v/i, ''),
+        releaseUrl: redirectUrl,
+      });
+    });
+
+    request.on('response', (response) => {
+      if (response.statusCode === 404) {
+        finish(resolve, { latestVersion: null, releaseUrl: GITHUB_RELEASES_URL });
+        return;
+      }
+      finish(reject, new Error(`GitHub 返回 ${response.statusCode}`));
+    });
+
+    request.on('error', (error) => {
+      finish(reject, error);
+    });
+
+    request.end();
+  });
+}
+
+function registerUpdateHandlers() {
+  ipcMain.handle('app:checkUpdate', async () => {
+    const currentVersion = app.getVersion();
+
+    try {
+      const release = await fetchLatestReleaseVersion(currentVersion);
+      if (!release.latestVersion || !parseVersion(release.latestVersion)) {
+        return {
+          ok: true,
+          currentVersion,
+          latestVersion: null,
+          hasUpdate: false,
+          releaseUrl: release.releaseUrl || GITHUB_RELEASES_URL,
+        };
+      }
+
+      return {
+        ok: true,
+        currentVersion,
+        latestVersion: release.latestVersion,
+        hasUpdate: isNewerVersion(release.latestVersion, currentVersion),
+        releaseUrl: release.releaseUrl || GITHUB_RELEASES_URL,
+      };
+    } catch (error) {
+      const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
+      return {
+        ok: false,
+        currentVersion,
+        error: timedOut ? '请求超时，请检查网络' : '无法连接 GitHub',
+      };
+    }
+  });
+
+  // 只允许打开本项目的 GitHub 地址，避免渲染进程引导到任意站点。
+  ipcMain.handle('app:openExternal', async (_event, url) => {
+    if (typeof url !== 'string') return false;
+
+    let parsed;
+    try {
+      parsed = new URL(url);
+    } catch {
+      return false;
+    }
+
+    const isRepoUrl = parsed.pathname === `/${GITHUB_REPO}` ||
+      parsed.pathname.startsWith(`/${GITHUB_REPO}/`);
+    if (parsed.protocol !== 'https:' || parsed.hostname !== 'github.com' || !isRepoUrl) {
+      return false;
+    }
+
+    try {
+      await shell.openExternal(parsed.toString());
+      return true;
+    } catch {
+      return false;
+    }
+  });
+}
+
 // ========== 窗口控制 IPC ==========
 function registerWindowHandlers() {
   ipcMain.on('user-activity', () => {
@@ -616,6 +766,7 @@ app.whenReady().then(async () => {
   session.defaultSession.setPermissionCheckHandler(() => false);
 
   registerConfigHandlers();
+  registerUpdateHandlers();
   registerWindowHandlers();
   registerDialogHandlers();
   registerWallpaperHandlers();

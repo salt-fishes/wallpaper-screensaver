@@ -38,6 +38,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // 获取应用版本号
   getVersion: () => ipcRenderer.invoke('app:getVersion'),
 
+  // 检查 GitHub Releases 是否有新版本
+  checkUpdate: () => ipcRenderer.invoke('app:checkUpdate'),
+
+  // 打开本项目 GitHub 页面
+  openExternal: (url) => ipcRenderer.invoke('app:openExternal', url),
+
   // 获取屏幕尺寸
   getScreenSize: () => ipcRenderer.invoke('screen:getSize'),
 

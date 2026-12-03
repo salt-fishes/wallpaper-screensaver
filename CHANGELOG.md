@@ -19,6 +19,7 @@
 - 新增配置项：`performanceMode`、`typeWeight`、`typeTracking`、`typeRule`、`solarWarmth`、`solarGlow`、`themeMigratedTo4`。
 - 支持 `prefers-reduced-motion`，系统开启“减少动态效果”时关闭 Ken Burns 与转场。
 - 设置窗口从 800×600 扩大到 920×760，并按屏幕工作区自动收缩。
+- 关于页新增“检查更新”：读取 GitHub Releases 最新版本，发现新版本可直接打开发布页；项目地址改为可点击的 GitHub 链接，移除个人邮箱。
 
 ### 修复
 
@@ -45,6 +46,7 @@
   - 8 个方向随机；`contain` / `stretch` 自动降级为纯缩放。
   - 隐藏层暂停动画，`will-change` 只保留在可见层。
 - 转场动画从“视频设置”移到“时钟样式 → 位置与动效”；Ken Burns 从“滤镜”移入同一页。
+- 检查更新通过 GitHub Releases 的 `302` 跳转读取版本号，不受匿名 GitHub API 每小时 60 次的限流影响。
 
 ## v3.1.5 — 2026-12-03
 

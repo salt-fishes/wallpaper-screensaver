@@ -1,5 +1,9 @@
 import { useState, useEffect } from 'react';
 
+const GITHUB_URL = 'https://github.com/salt-fishes/wallpaper-screensaver';
+const RELEASES_URL = `${GITHUB_URL}/releases`;
+
+// 过去的版本记录保持原样；以后每次发版时在数组顶部追加新版本。
 const CHANGELOG = [
   {
     version: '4.0.0',
@@ -8,6 +12,7 @@ const CHANGELOG = [
       { type: 'feature', text: '时钟设置改为 4 段标签页：主题 / 排版 / 颜色与背景 / 位置与动效，窗口扩大到 920×760' },
       { type: 'feature', text: '主题卡片使用真实字体与 CSS 渲染，不再是一组抽象小方块' },
       { type: 'feature', text: '性能模式与全屏预览 — 低端 GPU 可关闭毛玻璃/柔光/Ken Burns，一键进入真实屏保' },
+      { type: 'feature', text: '关于页新增 GitHub 项目链接和检查更新，移除个人邮箱' },
       { type: 'improve', text: '切换主题只更换皮肤，保留用户调好的字号、对齐和位置；需要时再点「应用推荐布局」' },
       { type: 'improve', text: 'Ken Burns 重写 — 安全平移保证不露黑边，去掉来回摆动，换图缩放差更小' },
       { type: 'improve', text: '智能配色重写 — 按实际时钟区域采样，合成主题面板与滤镜，用对比度选色，支持视频抽帧' },
@@ -119,6 +124,7 @@ const CHANGELOG = [
 export default function GeneralSettings({ config, setConfig }) {
   const [changelogOpen, setChangelogOpen] = useState(false);
   const [appVersion, setAppVersion] = useState('');
+  const [updateState, setUpdateState] = useState({ status: 'idle' });
 
   useEffect(() => {
     window.electronAPI?.getVersion?.().then((v) => {
@@ -129,6 +135,60 @@ export default function GeneralSettings({ config, setConfig }) {
   const handleAutoStartToggle = (e) => {
     setConfig('autoStart', e.target.checked);
   };
+
+  const openExternal = (url) => {
+    try {
+      window.electronAPI?.openExternal?.(url)?.catch?.(() => {});
+    } catch {
+      // 忽略打开浏览器失败，页面内仍可手动复制链接。
+    }
+  };
+
+  const handleCheckUpdate = async () => {
+    if (updateState.status === 'checking') return;
+
+    setUpdateState({ status: 'checking' });
+    try {
+      const result = await window.electronAPI?.checkUpdate?.();
+      if (!result) {
+        setUpdateState({ status: 'error', message: '当前环境不支持检查更新' });
+        return;
+      }
+      if (!result.ok) {
+        setUpdateState({ status: 'error', message: result.error || '网络请求失败' });
+        return;
+      }
+      if (result.hasUpdate) {
+        setUpdateState({
+          status: 'available',
+          latestVersion: result.latestVersion,
+          releaseUrl: result.releaseUrl || RELEASES_URL,
+        });
+      } else {
+        setUpdateState({ status: 'latest', latestVersion: result.latestVersion });
+      }
+    } catch (error) {
+      setUpdateState({
+        status: 'error',
+        message: error?.message || '检查更新失败',
+      });
+    }
+  };
+
+  const updateStatusText = (() => {
+    switch (updateState.status) {
+      case 'checking':
+        return '正在连接 GitHub…';
+      case 'latest':
+        return `已是最新版本${appVersion ? `（v${appVersion}）` : ''}`;
+      case 'available':
+        return `发现新版本 v${updateState.latestVersion}`;
+      case 'error':
+        return `检查失败：${updateState.message}`;
+      default:
+        return '从 GitHub Releases 获取最新版本';
+    }
+  })();
 
   return (
     <>
@@ -171,8 +231,51 @@ export default function GeneralSettings({ config, setConfig }) {
             <span className="about-value">salt-fishes</span>
           </div>
           <div className="about-row">
-            <span className="about-label">项目主页</span>
-            <span className="about-value">salt-fishes/wallpaper-screensaver</span>
+            <span className="about-label">GitHub</span>
+            <button
+              type="button"
+              className="about-link"
+              onClick={() => openExternal(GITHUB_URL)}
+              title={GITHUB_URL}
+            >
+              <span className="about-link-text">github.com/salt-fishes/wallpaper-screensaver</span>
+              <span className="about-link-arrow">↗</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="about-update">
+          <div className="about-row about-row-update">
+            <span className="about-label">版本更新</span>
+            <button
+              type="button"
+              className="macos-btn macos-btn-secondary about-update-btn"
+              onClick={handleCheckUpdate}
+              disabled={updateState.status === 'checking'}
+            >
+              {updateState.status === 'checking' ? '检查中…' : '检查更新'}
+            </button>
+          </div>
+          <div className={`about-update-result about-update-result-${updateState.status}`}>
+            <span>{updateStatusText}</span>
+            {updateState.status === 'available' && (
+              <button
+                type="button"
+                className="about-inline-link"
+                onClick={() => openExternal(updateState.releaseUrl)}
+              >
+                前往下载 →
+              </button>
+            )}
+            {updateState.status === 'error' && (
+              <button
+                type="button"
+                className="about-inline-link"
+                onClick={() => openExternal(RELEASES_URL)}
+              >
+                在 GitHub 查看 →
+              </button>
+            )}
           </div>
         </div>
 

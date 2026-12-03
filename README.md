@@ -64,6 +64,7 @@ Windows 桌面壁纸屏保：电脑闲置时全屏展示图片/视频壁纸与�
 - 开机自启（写入当前用户注册表 Run 项，按需同步）
 - 锁屏/休眠恢复后自动清理屏保窗口
 - 新手教程（托盘菜单入口）
+- 关于页检查更新：读取 GitHub Releases 最新版本，发现新版本可直接打开发布页
 - 崩溃日志与有上限的渲染进程自动恢复
 
 ### 安全与隐私
@@ -74,6 +75,7 @@ Windows 桌面壁纸屏保：电脑闲置时全屏展示图片/视频壁纸与�
 - 生产构建注入 CSP
 - 壁纸协议只允许读取用户选择并扫描到的文件（会话内累计，不扩大权限范围）
 - 天气请求只在开启天气时发送，且只访问 `wttr.in`
+- 检查更新只访问本项目 GitHub Releases；外部链接只允许打开本项目 GitHub 地址
 
 ## 安装
 
@@ -131,6 +133,14 @@ npm run package:dir
 ```
 
 安装包输出到 `dist-installer-new/`。
+
+### 发版清单
+
+每次发版时同步更新：
+
+- `CHANGELOG.md`
+- 设置页「关于 → 更新记录」的数据：`src/renderer/settings/GeneralSettings.jsx` 顶部的 `CHANGELOG`，新版本置顶，历史记录保留
+- `dist-installer-new/release-notes-<version>.md`
 
 ### Electron 工具链
 

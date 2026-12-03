@@ -1069,6 +1069,98 @@
   font-weight: 500;
 }
 
+.about-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  max-width: 74%;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--macos-font);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--macos-accent);
+  cursor: pointer;
+}
+
+.about-link-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.about-link:hover .about-link-text {
+  text-decoration: underline;
+}
+
+.about-link-arrow {
+  flex-shrink: 0;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.about-update {
+  border-top: 1px solid var(--macos-border);
+  margin-top: 8px;
+  padding-top: 4px;
+}
+
+.about-row-update {
+  padding: 4px 0 2px;
+}
+
+.about-update-btn {
+  padding: 3px 12px;
+  font-size: 12px;
+}
+
+.about-update-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.about-update-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 0 2px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--macos-text-secondary);
+}
+
+.about-update-result-latest {
+  color: #34c759;
+}
+
+.about-update-result-available {
+  color: var(--macos-accent);
+}
+
+.about-update-result-error {
+  color: #ff3b30;
+}
+
+.about-inline-link {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--macos-font);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--macos-accent);
+  cursor: pointer;
+}
+
+.about-inline-link:hover {
+  text-decoration: underline;
+}
+
 /* ========== 更新记录 ========== */
 
 .changelog-toggle {
