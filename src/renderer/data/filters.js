@@ -15,6 +15,50 @@ export const FILTERS = [
 ];
 
 /**
+ * 根据 config 计算壁纸的 CSS filter 字符串。
+ * 供自动配色采样使用：canvas 的 ctx.filter 与页面上的滤镜保持同一套参数。
+ * 注意与 getFilterStyle 的 CSS 变量保持同步。
+ */
+export function getWallpaperFilterCss(config) {
+  const filterId = config?.wallpaperFilter;
+  if (!filterId || filterId === 'none' || filterId === 'vignette') return 'none';
+
+  const intensity = (config?.filterIntensity || 30) / 100;
+  const rawIntensity = config?.filterIntensity || 30;
+
+  switch (filterId) {
+    case 'dim':
+      return `brightness(${1 - intensity})`;
+    case 'blur':
+      // 模糊不改变区域平均亮度，采样时保留原始纹理更保守。
+      return 'none';
+    case 'grayscale':
+      return `grayscale(${intensity})`;
+    case 'sepia':
+      return `sepia(${intensity})`;
+    case 'invert':
+      return `invert(${intensity * 0.9}) hue-rotate(180deg)`;
+    case 'saturate':
+      return `saturate(${1 + intensity * 2})`;
+    case 'contrast':
+      return `contrast(${1 + intensity}) brightness(${1 - intensity * 0.15})`;
+    case 'cool':
+      return `hue-rotate(${intensity * 30}deg) saturate(${1 - intensity * 0.15}) brightness(${1 - intensity * 0.1})`;
+    case 'warm':
+      return `hue-rotate(${-intensity * 25}deg) saturate(${1 + intensity * 0.15}) brightness(${1 + intensity * 0.08})`;
+    default:
+      return 'none';
+  }
+}
+
+// 暗角是叠加层而不是 CSS filter，采样时按径向渐变近似压暗。
+export function getVignetteStrength(config) {
+  if (config?.wallpaperFilter !== 'vignette') return 0;
+  const intensity = (config?.filterIntensity || 30) / 100;
+  return 0.2 + intensity * 0.6;
+}
+
+/**
  * 根据 config 计算滤镜的 className 和 CSS 变量
  * ScreensaverApp 和 PreviewBox 共用此函数
  */

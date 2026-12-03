@@ -620,7 +620,7 @@
     <ul class="settings-list">
       <li><strong>主题</strong> — 8 个真实预览卡片，可按极简 / 均衡 / 华丽筛选。切换主题只换皮肤；需要主题推荐排版时点「应用推荐布局」，或「恢复默认」回到该主题的皮肤 + 布局。</li>
       <li><strong>排版</strong> — 系统 / 衬线 / 等宽 / 优雅 / 致密 5 种字体，字号、对齐，以及当前主题的字重、字距、日期分隔线等微调。显示时间 / 日期 / 秒数和 12/24 小时制也在这里。</li>
-      <li><strong>颜色与背景</strong> — 智能配色或手动文字颜色；磨砂、日落支持模糊强度、背景透明度和圆角；羊皮纸可换纸张色调，日落可调暖色与柔光强度。</li>
+      <li><strong>颜色与背景</strong> — 智能配色或手动文字颜色；智能配色会按时钟实际区域采样，并把主题面板、壁纸滤镜、缩放模式和视频帧一起算进去。磨砂、日落支持模糊强度、背景透明度和圆角；羊皮纸可换纸张色调，日落可调暖色与柔光强度。</li>
       <li><strong>位置与动效</strong> — 九宫格快速定位、预览中自由拖拽、4 种转场、Ken Burns 关闭 / 轻柔 / 标准 / 明显、性能模式，以及全屏预览。</li>
       <li><strong>壁纸源</strong> — 文件夹或单独图片 / 视频；支持 jpg、jpeg、png、webp、bmp、mp4、webm、mov。</li>
       <li><strong>闲置时间</strong> — 精确到秒；可设置其他应用全屏时跳过屏保。</li>
@@ -689,7 +689,7 @@
     </div>
     <div class="faq-item">
       <div class="faq-q">时钟看不清？</div>
-      <div class="faq-a">开启「智能配色」，系统会采样时钟所在区域的壁纸亮度，自动选择深色或浅色文字；也可以手动选一个高对比颜色。</div>
+      <div class="faq-a">开启「智能配色」后，系统会按时钟实际大小和位置采样背景，并把主题面板、壁纸滤镜和缩放模式一起算进去，再用对比度自动选择深色或浅色文字。背景太花时会自动加强文字阴影；视频壁纸也会抽帧适配。</div>
     </div>
     <div class="faq-item">
       <div class="faq-q">如何拖动时钟？</div>
@@ -736,6 +736,10 @@
     <div class="changelog-item">
       <span class="changelog-tag tag-improve">改进</span>
       <span class="changelog-text">Ken Burns 重写：安全平移不再露黑边，去掉来回摆动，换图缩放差更小，支持减少动态</span>
+    </div>
+    <div class="changelog-item">
+      <span class="changelog-tag tag-improve">改进</span>
+      <span class="changelog-text">智能配色重写：按实际时钟区域采样，合成主题面板与壁纸滤镜，用对比度选色，并支持视频抽帧</span>
     </div>
     <div class="changelog-item">
       <span class="changelog-tag tag-breaking">变更</span>

@@ -200,7 +200,7 @@
   border-radius: 24px;
   pointer-events: auto;
   cursor: none;
-  transition: border-radius 0.4s ease, background 0.4s ease, backdrop-filter 0.4s ease, box-shadow 0.4s ease;
+  transition: border-radius 0.4s ease, backdrop-filter 0.4s ease, box-shadow 0.4s ease;
 }
 
 .clock-container.dragging {
@@ -628,4 +628,62 @@
   .clock-countdown-item.today {
     animation: none !important;
   }
+}
+
+/* ========== 自动配色：按文字明暗调整阴影 ========== */
+.clock-container[data-auto-tone="light"] .clock-time,
+.clock-container[data-auto-tone="light"] .clock-date,
+.clock-container[data-auto-tone="light"] .clock-lunar,
+.clock-container[data-auto-tone="light"] .clock-weather,
+.clock-container[data-auto-tone="light"] .clock-quote,
+.clock-container[data-auto-tone="light"] .clock-battery,
+.clock-container[data-auto-tone="light"] .clock-countdown-item {
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55), 0 0 28px rgba(0, 0, 0, 0.35) !important;
+}
+
+.clock-container[data-auto-tone="dark"] .clock-time,
+.clock-container[data-auto-tone="dark"] .clock-date,
+.clock-container[data-auto-tone="dark"] .clock-lunar,
+.clock-container[data-auto-tone="dark"] .clock-weather,
+.clock-container[data-auto-tone="dark"] .clock-quote,
+.clock-container[data-auto-tone="dark"] .clock-battery,
+.clock-container[data-auto-tone="dark"] .clock-countdown-item {
+  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.55), 0 0 22px rgba(255, 255, 255, 0.28) !important;
+}
+
+.clock-container.auto-scrim[data-auto-tone="light"] .clock-time,
+.clock-container.auto-scrim[data-auto-tone="light"] .clock-date,
+.clock-container.auto-scrim[data-auto-tone="light"] .clock-lunar,
+.clock-container.auto-scrim[data-auto-tone="light"] .clock-weather,
+.clock-container.auto-scrim[data-auto-tone="light"] .clock-quote,
+.clock-container.auto-scrim[data-auto-tone="light"] .clock-battery,
+.clock-container.auto-scrim[data-auto-tone="light"] .clock-countdown-item {
+  text-shadow:
+    0 0 2px rgba(0, 0, 0, 0.85),
+    0 0 10px rgba(0, 0, 0, 0.65),
+    0 2px 24px rgba(0, 0, 0, 0.55) !important;
+}
+
+.clock-container.auto-scrim[data-auto-tone="dark"] .clock-time,
+.clock-container.auto-scrim[data-auto-tone="dark"] .clock-date,
+.clock-container.auto-scrim[data-auto-tone="dark"] .clock-lunar,
+.clock-container.auto-scrim[data-auto-tone="dark"] .clock-weather,
+.clock-container.auto-scrim[data-auto-tone="dark"] .clock-quote,
+.clock-container.auto-scrim[data-auto-tone="dark"] .clock-battery,
+.clock-container.auto-scrim[data-auto-tone="dark"] .clock-countdown-item {
+  text-shadow:
+    0 0 2px rgba(255, 255, 255, 0.9),
+    0 0 10px rgba(255, 255, 255, 0.7),
+    0 2px 24px rgba(255, 255, 255, 0.55) !important;
+}
+
+/* 实底浅色面板（羊皮纸）上不需要额外阴影 */
+.clock-container.auto-no-shadow .clock-time,
+.clock-container.auto-no-shadow .clock-date,
+.clock-container.auto-no-shadow .clock-lunar,
+.clock-container.auto-no-shadow .clock-weather,
+.clock-container.auto-no-shadow .clock-quote,
+.clock-container.auto-no-shadow .clock-battery,
+.clock-container.auto-no-shadow .clock-countdown-item {
+  text-shadow: none !important;
 }

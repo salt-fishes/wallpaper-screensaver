@@ -74,7 +74,7 @@ export const CLOCK_THEMES = [
     visual: { clockFont: 'elegant', clockColor: '#F0EDE5', glassBlur: 0, glassOpacity: 0, glassRadius: 4 },
     layout: { clockAlign: 'left', clockFontSize: 84, clockPosition: { x: 0.06, y: 0.9 } },
     tunables: [
-      { key: 'noirOpacity', cssVar: '--t-bg-opacity', group: 'panel', label: '底栏不透明度', type: 'range', min: 40, max: 95, default: 75, unit: '%' },
+      { key: 'noirOpacity', cssVar: '--t-bg-opacity', group: 'panel', label: '底栏不透明度', type: 'range', min: 40, max: 95, default: 75, unit: '%', cssUnit: '' },
     ],
   },
   {
@@ -101,7 +101,7 @@ export const CLOCK_THEMES = [
     visual: { clockFont: 'elegant', clockColor: '#F5F0E8', glassBlur: 0, glassOpacity: 0, glassRadius: 12 },
     layout: { clockAlign: 'center', clockFontSize: 92, clockPosition: { x: 0.5, y: 0.5 } },
     tunables: [
-      { key: 'inkOpacity', cssVar: '--t-bg-opacity', group: 'panel', label: '底栏不透明度', type: 'range', min: 30, max: 80, default: 50, unit: '%' },
+      { key: 'inkOpacity', cssVar: '--t-bg-opacity', group: 'panel', label: '底栏不透明度', type: 'range', min: 30, max: 80, default: 50, unit: '%', cssUnit: '' },
     ],
   },
 
@@ -227,7 +227,10 @@ export function getClockStyle(config) {
     if (t.type === 'toggle') {
       containerStyle[t.cssVar] = val ? '1' : '0';
     } else if (t.unit) {
-      containerStyle[t.cssVar] = `${val}${t.unit}`;
+      // cssUnit 用于区分“显示单位”和“CSS 单位”：例如不透明度显示 75%，
+      // 但 CSS 里是 calc(75 / 100)，变量本身必须是无单位数值。
+      const unit = t.cssUnit ?? t.unit;
+      containerStyle[t.cssVar] = `${val}${unit}`;
     } else {
       containerStyle[t.cssVar] = `${val}`;
     }
