@@ -2,26 +2,29 @@
 
 让闲置的屏幕变成一幅会呼吸的画。
 
-一个 Windows 桌面壁纸屏保应用，闲置时全屏展示你的壁纸收藏与艺术时钟。
+Windows 桌面壁纸屏保：电脑闲置时全屏展示图片/视频壁纸与艺术时钟，移动鼠标或按任意键退出。
 
-## 截图
+[![Build](https://github.com/salt-fishes/wallpaper-screensaver/actions/workflows/build.yml/badge.svg)](https://github.com/salt-fishes/wallpaper-screensaver/actions/workflows/build.yml)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4.svg)](#安装)
+[![Electron](https://img.shields.io/badge/Electron-45-47848f.svg)](https://www.electronjs.org/)
+[![React](https://img.shields.io/badge/React-19-61dafb.svg)](https://react.dev/)
 
-![屏保预览 1](preview1.png)
+![海报主题](screenshots/poster.webp)
 
-![屏保预览 2](preview2.png)
-
-<!-- 更多截图在此处继续添加 -->
+![磨砂主题](screenshots/frosted.webp)
 
 ## 功能特性
 
 ### 壁纸轮播
 
-- 支持图片和视频混合播放（jpg/png/webp/bmp/mp4/webm/mkv/avi/mov）
-- 文件夹扫描 + 单独添加图片/视频
+- 图片和视频混合播放：`jpg/jpeg/png/webp/bmp/mp4/webm/mov`；`mkv/avi/hevc/h265` 是否可播放取决于系统解码器
+- 文件夹递归扫描（最多 5 层、5000 个文件）+ 单独添加图片/视频
 - 4 种过渡动画：淡入、缩放、滑动、模糊
-- 11 种滤镜效果：暗化、模糊、黑白、复古、鲜艳、高对比、冷色调、暖色调、反色、暗角
-- Ken Burns 效果：静态壁纸缓慢平移缩放，让图片有呼吸感
+- 10 种滤镜（另有“无滤镜”）：暗化、模糊、黑白、复古、鲜艳、高对比、冷色调、暖色调、反色、暗角
+- Ken Burns 效果：静态壁纸缓慢平移缩放，动画周期与切换间隔联动
 - 3 种缩放模式：覆盖、包含、拉伸
+- 自定义 `wallpaper://` 协议：开发模式和生产模式都能可靠加载本地壁纸，并支持亮度采样
 
 ### 艺术时钟
 
@@ -29,169 +32,154 @@
 
 | 分档 | 主题 | 风格 |
 |------|------|------|
-| 轻量 | 瑞士、粗野、模板、包豪斯 | 零 GPU 开销，纯文字/描边 |
-| 均衡 | 黑色电影、活字、方尖碑、羊皮纸 | 低 GPU 开销，实底背景 |
-| 华丽 | 磨砂、极光、冰川、合成波 | 高 GPU 开销，毛玻璃/液态/霓虹 |
+| 极简 | 瑞士、终端、描边、海报 | 零 GPU 开销，纯文字/描边 |
+| 均衡 | 黑色电影、羊皮纸、粗野、水墨 | 低 GPU 开销，实底背景 |
+| 华丽 | 磨砂、极光、霓虹、液态 | 高 GPU 开销，毛玻璃/液态/霓虹 |
 
-- 拖拽调整时钟位置
-- 4 种字体：系统、衬线、等宽、优雅
-- 文本对齐、字号、颜色微调
-- 12/24 小时制、秒数显示
-- 智能配色：根据壁纸亮度自动调整文字和毛玻璃颜色
+- 在设置页右侧预览区拖拽调整时钟位置
+- 4 种字体：系统、衬线、等宽、优雅；主题可覆盖专属字体
+- 文本对齐、字号、颜色、12/24 小时制、秒数显示
+- 智能配色：根据时钟所在区域的壁纸亮度自动调整文字和毛玻璃颜色
+- 主题专属微调项：字重、描边、圆角、模糊、发光强度等
 
 ### 信息展示
 
-- 天气信息（自动定位）
-- 农历日期与节气
-- 座右铭（自定义，默认 "One Step Ahead"）
+- 天气（IP 定位，数据来自 wttr.in）
+- 农历日期、节气与传统节日
+- 座右铭（自定义轮换，默认 “One Step Ahead”）
 - 电池状态
 - 倒计时（自定义事件，到期当天脉冲发光）
 
 ### 系统集成
 
-- 系统托盘常驻
-- 闲置自动触发屏保
-- 全屏应用时自动跳过
-- 开机自启
+- 系统托盘常驻；关闭设置窗口不退出应用
+- 闲置自动触发屏保，可精确到秒
+- 全屏应用检测：只识别真正的全屏窗口，最大化窗口不会阻止屏保
+- 多显示器：每个显示器独立全屏显示
+- 开机自启（写入当前用户注册表 Run 项，按需同步）
+- 锁屏/休眠恢复后自动清理屏保窗口
 - 新手教程（托盘菜单入口）
+- 崩溃日志与有上限的渲染进程自动恢复
+
+### 安全与隐私
+
+- 渲染进程启用 `contextIsolation`、`sandbox`，关闭 `nodeIntegration`
+- 不全局关闭 Chromium 沙箱
+- 默认拒绝所有权限请求
+- 生产构建注入 CSP
+- 壁纸协议只允许读取用户选择并扫描到的文件（会话内累计，不扩大权限范围）
+- 天气请求只在开启天气时发送，且只访问 `wttr.in`
 
 ## 安装
 
-1. 从 [Releases](../../releases) 下载最新版安装包
+1. 从 [Releases](https://github.com/salt-fishes/wallpaper-screensaver/releases) 下载最新安装包
 2. 运行 `WallpaperScreensaver-Setup-x.x.x.exe`
 3. 安装完成后双击桌面快捷方式启动
+
+系统要求：Windows 10/11 x64。安装包为当前用户安装，无需管理员权限。
+
+> 安装包当前未做代码签名，Windows SmartScreen 可能提示“未知发布者”；请确认文件来自本仓库的 Releases 页面。
 
 ## 使用
 
 1. **添加壁纸**：双击托盘图标 → 壁纸源 → 选择文件夹或添加图片/视频
-2. **选择主题**：时钟样式 → 选择预设主题 → 拖拽调整位置
+2. **选择主题**：时钟样式 → 选择预设主题 → 在右侧预览区拖拽调整位置
 3. **开启屏保**：设置闲置时间，电脑闲置后自动进入屏保
-4. **退出屏保**：移动鼠标或按任意键
+4. **退出屏保**：移动鼠标或按任意键；也可右键托盘图标 → 退出应用
+
+> 视频音量大于 0 时才会播放声音；默认音量为 0（静音）。
 
 ## 开发
 
 ### 环境要求
 
-- Node.js >= 18
-- npm >= 9
+- Node.js **20.19+** 或 **22.12+**（Vite 8 要求）
+- npm 9+
+- Windows 10/11（打包目标为 Windows）
+
+### 安装依赖
+
+```bash
+npm ci
+```
 
 ### 开发模式
 
 ```bash
-# 安装依赖
-npm install
-
-# 启动开发服务器 + Electron
 npm run electron:dev
 ```
+
+该命令会同时启动 Vite 开发服务器和 Electron。开发模式下壁纸通过 `wallpaper://` 协议加载，不依赖 `file://` 的跨源行为。
 
 ### 构建
 
 ```bash
-# 构建前端
+# 只构建渲染层
 npm run build
 
-# 打包安装程序
-npx electron-builder --win nsis --x64
+# 构建 NSIS 安装包（先构建渲染层，再递增 patch 版本）
+npm run electron:build
+
+# 只打包成免安装目录，便于本地验证
+npm run package:dir
 ```
 
-## 技术栈
+安装包输出到 `dist-installer-new/`。
 
-- **Electron** — 跨平台桌面应用框架
-- **React 19** — UI 组件库
-- **Vite** — 构建工具
-- **electron-store** — 配置持久化
-- **lunar-javascript** — 农历计算
+### Electron 工具链
 
-## 项目结构
+本项目遵循**全局 Electron**约定：`electron` 不在 `devDependencies` 中，`electron-builder.js` 会按以下顺序查找 Electron：
 
-```
-├── main.js                  # Electron 主进程
-├── preload.js               # 预加载脚本（IPC 桥接）
-├── tutorial.html            # 新手教程页面
-├── index.html               # Vite 入口
-├── package.json
-├── vite.config.js
-├── assets/                  # 应用图标
+1. 环境变量 `ELECTRON_DIST` 指向的 dist 目录
+2. `%APPDATA%\npm\node_modules\electron\dist`（全局 npm 安装）
+3. 项目内 `node_modules\electron\dist`（便于 CI 或本地临时安装）
+
+同时从 dist 的 `version` 文件读取 `electronVersion`，避免 electron-builder 因缺少版本而失败。若要在其他机器或 CI 上构建，可安装本地 Electron 或设置 `ELECTRON_DIST`。
+
+### 项目结构
+
+```text
+├── main.js                       # Electron 主进程：窗口、托盘、协议、IPC
+├── preload.js                    # 安全 IPC 桥接
+├── electron-builder.js           # 打包配置（解析全局 Electron）
+├── tutorial.html                 # 新手教程页面
+├── index.html                    # Vite 入口
+├── vite.config.js                # Vite + 生产 CSP
+├── build/installer.nsh           # NSIS 自定义安装/卸载钩子
+├── assets/                       # 应用图标与托盘图标
+├── screenshots/                  # README 截图
 ├── src/
-│   ├── main/                # 主进程模块
-│   │   ├── config.js        # 配置管理
-│   │   ├── idleDetector.js  # 闲置检测
-│   │   ├── autoLaunch.js    # 开机自启
-│   │   └── fullscreenDetector.js
-│   └── renderer/            # 渲染进程
-│       ├── App.jsx          # 根组件 + ErrorBoundary
-│       ├── main.jsx         # React 入口
-│       ├── hooks/           # 自定义 Hooks
-│       ├── data/            # 静态数据
-│       ├── screensaver/     # 屏保界面
-│       │   ├── ScreensaverApp.jsx
+│   ├── main/
+│   │   ├── config.js             # electron-store 配置
+│   │   ├── idleDetector.js       # 闲置检测 + 全屏检测节流
+│   │   ├── fullscreenDetector.js # PowerShell 全屏检测（异步、缓存）
+│   │   ├── _fullscreen_check.ps1 # 全屏检测脚本（运行时复制到 userData）
+│   │   └── autoLaunch.js         # 开机自启（注册表）
+│   └── renderer/
+│       ├── contexts/             # ConfigContext / WindowContext
+│       ├── hooks/                # useConfig / useScreensaverInfo / useAutoClockColor
+│       ├── data/                 # clockThemes / filters
+│       ├── screensaver/
+│       │   ├── ScreensaverApp.jsx    # 屏保播放逻辑
+│       │   ├── ScreensaverView.jsx   # 预览与屏保共用的渲染组件
+│       │   ├── screensaverUtils.js   # 时间/农历/亮度/Ken Burns 工具
 │       │   └── ScreensaverApp.css
-│       ├── settings/        # 设置界面
-│       │   ├── SettingsApp.jsx
-│       │   ├── ClockSettings.jsx
-│       │   ├── InfoSettings.jsx
-│       │   ├── FilterSettings.jsx
-│       │   ├── PreviewBox.jsx
-│       │   └── ...
-│       └── styles/
-│           └── macOS.css    # 全局样式
+│       ├── settings/             # 设置界面
+│       └── styles/macOS.css
+└── CHANGELOG.md
 ```
+
+### 架构说明
+
+- **主进程**负责窗口生命周期、托盘、配置持久化、开机自启、闲置/全屏检测和壁纸协议。
+- **渲染进程**只通过 `preload.js` 暴露的 API 访问系统能力，不直接使用 Node。
+- **壁纸协议**：主进程把扫描到的绝对路径编码为 `wallpaper://local/<encoded-path>`，协议处理器只放行用户选择并扫描到的文件，并附带 CORS 头，保证画布亮度采样可用。
+- **全屏检测**：PowerShell 脚本在运行时复制到 `app.getPath('userData')`，避免从 `app.asar` 内执行；检测异步、单飞、缓存 4 秒，闲置时最多每 5 秒检查一次。
+- **预览一致性**：设置页预览和真实屏保共用 `ScreensaverView`，天气/电池/座右铭共用 `useScreensaverInfo`，智能配色共用 `useAutoClockColor`。
 
 ## 更新记录
 
-### v3.0.0
-
-- **新功能** Ken Burns 效果 — 壁纸缓慢平移缩放，让静态图片有呼吸感
-- **新功能** 倒计时 — 自定义事件倒计时（生日、假期等），到期当天脉冲发光
-- **新功能** 智能配色 — 根据壁纸亮度自动调整时钟文字和毛玻璃背景颜色
-- **新功能** 座右铭 — 自定义座右铭轮换显示，默认 "One Step Ahead"
-- **新功能** 新手教程 — 托盘菜单可打开图文教程页面
-- **改进** 预设主题全部推倒重做 — 12 种全新艺术风格，按 GPU 开销分三档
-- **改进** 主题微调重新组织 — 拖拽调整位置、排版/色彩/格式/背景效果分组
-- **改进** 安装包点击 Finish 不再卡死
-- **修复** 移除导致 GPU 崩溃的音律波动功能
-- **修复** 清理死代码和孤立样式，减小包体积
-
-<details>
-<summary>历史版本</summary>
-
-### v2.5.0
-- 修复毛玻璃参数调整预览和实际无反应的问题
-- 修复暗角滤镜导致预览和实际黑屏的问题
-- 毛玻璃/液态玻璃样式参数调整实时生效
-
-### v2.4.0
-- 修复通用设置白屏问题
-- 预览框与实际屏保效果完全一致
-- 预览框按屏幕实际比例等比缩放
-- 全屏检测开关移至闲置时间设置中
-- 改用 electron-builder 内置 NSIS 打包，降低误报率
-
-### v2.3.0
-- 显示时间可独立关闭，日期/天气等不受影响
-- 全屏应用检测 — 其他应用全屏时不触发屏保
-- 版本信息与更新记录移至通用设置
-
-### v2.2.0
-- 壁纸滤镜系统 — 11 种滤镜效果，只影响壁纸不影响时钟文本
-- 新增滤镜：复古/鲜艳/高对比/冷色调/暖色调/反色/暗角
-- 修复更新后不显示更新说明的问题
-- 安装程序自动检测并关闭运行中的应用
-
-### v2.1.0
-- 8 种预设主题 — 经典/电影/悬浮/纪念碑/镂空/霓虹/禅意/极光
-- 7 种文本形态 — 毛玻璃/实底/镂空/液态玻璃/极简/描边/霓虹
-- 3 种文本对齐 — 左对齐/居中/右对齐
-- 时钟和日期可独立隐藏
-
-### v2.0.0
-- 全新 Electron + React 架构重写
-- 支持图片和视频混合壁纸
-- 自定义闲置触发时间
-- 毛玻璃时钟效果
-
-</details>
+见 [CHANGELOG.md](CHANGELOG.md)。当前版本为 v3.1.5。
 
 ## License
 

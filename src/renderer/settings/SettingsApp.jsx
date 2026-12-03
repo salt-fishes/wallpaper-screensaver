@@ -33,7 +33,11 @@ export default function SettingsApp() {
 
   if (!config) return null;
 
-  const showWelcome = !config.wallpaperPath && !(config.extraImages || []).length && !(config.extraVideos || []).length;
+  const noWallpaperSource =
+    !config.wallpaperPath &&
+    !(config.extraImages || []).length &&
+    !(config.extraVideos || []).length;
+  const showWelcome = config.firstRun && noWallpaperSource;
 
   const renderPanel = () => {
     switch (activePanel) {

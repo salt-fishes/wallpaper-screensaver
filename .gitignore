@@ -6,6 +6,9 @@ dist/
 dist-out/
 dist-installer/
 dist-installer-new/
+out/
+coverage/
+.vite/
 
 # Electron
 release/

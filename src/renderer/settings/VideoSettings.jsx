@@ -1,14 +1,16 @@
-export default function VideoSettings({ config, setConfig, setMany }) {
+import ConfigSlider from './ConfigSlider';
+
+export default function VideoSettings({ config, setConfig }) {
   const handleBehaviorChange = (value) => {
     setConfig('videoBehavior', value);
   };
 
-  const handleVolumeChange = (e) => {
-    setConfig('volume', parseInt(e.target.value));
+  const handleVolumeChange = (value) => {
+    setConfig('volume', value);
   };
 
-  const handleIntervalChange = (e) => {
-    setConfig('switchInterval', parseInt(e.target.value));
+  const handleIntervalChange = (value) => {
+    setConfig('switchInterval', value);
   };
 
   const handleTransitionChange = (value) => {
@@ -48,14 +50,15 @@ export default function VideoSettings({ config, setConfig, setMany }) {
         </div>
 
         <div className="settings-row">
-          <div className="settings-row-label">视频音量</div>
+          <div>
+            <div className="settings-row-label">视频音量</div>
+            <div className="settings-row-sublabel">0 为静音；大于 0 时视频播放声音</div>
+          </div>
           <div className="settings-row-right">
             <div className="macos-slider-container">
-              <input
-                type="range"
-                className="macos-slider"
-                min="0"
-                max="100"
+              <ConfigSlider
+                min={0}
+                max={100}
                 value={config.volume}
                 onChange={handleVolumeChange}
               />
@@ -71,11 +74,9 @@ export default function VideoSettings({ config, setConfig, setMany }) {
           </div>
           <div className="settings-row-right">
             <div className="macos-slider-container">
-              <input
-                type="range"
-                className="macos-slider"
-                min="5"
-                max="300"
+              <ConfigSlider
+                min={5}
+                max={300}
                 value={config.switchInterval}
                 onChange={handleIntervalChange}
               />

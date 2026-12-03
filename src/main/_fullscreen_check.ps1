@@ -1,4 +1,3 @@
-
 Add-Type @"
 using System;
 using System.Runtime.InteropServices;
@@ -15,33 +14,19 @@ public class WinFS {
   public static extern int GetClassName(IntPtr hWnd, System.Text.StringBuilder lpClassName, int nMaxCount);
   [DllImport("user32.dll")]
   public static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
-  [DllImport("user32.dll")]
-  public static extern bool GetWindowPlacement(IntPtr hWnd, out WINDOWPLACEMENT lpwndpl);
   public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
   [StructLayout(LayoutKind.Sequential)]
   public struct RECT { public int Left, Top, Right, Bottom; }
-  [StructLayout(LayoutKind.Sequential)]
-  public struct WINDOWPLACEMENT {
-    public int length;
-    public int flags;
-    public int showCmd;
-    public POINT ptMinPosition;
-    public POINT ptMaxPosition;
-    public RECT rcNormalPosition;
-  }
-  [StructLayout(LayoutKind.Sequential)]
-  public struct POINT { public int X, Y; }
   public const int GWL_EXSTYLE = -20;
   public const uint WS_EX_TOPMOST = 0x00000008;
-  public const int SW_SHOWMAXIMIZED = 3;
 }
 "@
 
 Add-Type -AssemblyName System.Windows.Forms
 $monitors = [System.Windows.Forms.Screen]::AllScreens
 
+# Shell-owned windows that should never count as "another app is fullscreen".
 $sysClasses = @('Progman','Shell_TrayWnd','Shell_SecondaryTrayWnd','WorkerW',
-  'Windows.UI.Core.CoreWindow','ApplicationFrameWindow',
   'MSNATIVEWINDOW','tooltips_class32','DwmWindowComposition',
   'EdgeUiInputOwnerWindow','TaskManagerWindow',
   'Microsoft.Windows.Shell.HardwareChangeWidget')
@@ -55,7 +40,7 @@ function Get-WinClassName {
 
 function Is-SysWindow {
   param([string]$cls)
-  return ($cls -in $sysClasses -or $cls -match '^Windows.UI.Composition')
+  return ($cls -in $sysClasses -or $cls -match '^Windows\.UI\.Composition')
 }
 
 function Test-Fullscreen {
@@ -75,25 +60,16 @@ function Test-Fullscreen {
   return $false
 }
 
-function Test-Maximized {
-  param([IntPtr]$hWnd)
-  $wp = New-Object WinFS+WINDOWPLACEMENT
-  $wp.length = [System.Runtime.InteropServices.Marshal]::SizeOf([type][WinFS+WINDOWPLACEMENT])
-  [void][WinFS]::GetWindowPlacement($hWnd, [ref]$wp)
-  return ($wp.showCmd -eq [WinFS]::SW_SHOWMAXIMIZED)
-}
-
-# 1. Foreground window: fullscreen OR maximized
+# 1. The foreground window is a true fullscreen window (not just maximized).
 $fg = [WinFS]::GetForegroundWindow()
 if ($fg -ne [IntPtr]::Zero -and [WinFS]::IsWindowVisible($fg)) {
   $cls = Get-WinClassName $fg
   if (-not (Is-SysWindow $cls)) {
     if (Test-Fullscreen $fg) { Write-Output True; return }
-    if (Test-Maximized $fg) { Write-Output True; return }
   }
 }
 
-# 2. Enum topmost windows: fullscreen + topmost (catches games that lose foreground)
+# 2. Catch games that lost foreground but are still fullscreen and topmost.
 $found = $false
 $callback = [WinFS+EnumWindowsProc]{
   param($hWnd, $lParam)

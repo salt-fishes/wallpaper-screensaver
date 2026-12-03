@@ -1,15 +1,43 @@
-const { app, BrowserWindow, Tray, Menu, ipcMain, nativeImage, dialog, session } = require('electron');
+const {
+  app,
+  BrowserWindow,
+  Tray,
+  Menu,
+  ipcMain,
+  nativeImage,
+  dialog,
+  screen,
+  session,
+  protocol,
+  net,
+  powerMonitor,
+} = require('electron');
 const path = require('path');
 const fs = require('fs');
+const { pathToFileURL } = require('url');
 
 // 启用 HEVC/H.265 解码支持（使用系统级 Media Foundation 解码器）
 app.commandLine.appendSwitch('enable-features', 'PlatformHEVCDecoderSupport');
 // 启用高 DPI 支持，确保壁纸全屏显示
 app.commandLine.appendSwitch('high-dpi-support', '1');
-// 禁用 GPU 沙箱（某些系统上导致渲染进程崩溃）
-app.commandLine.appendSwitch('disable-gpu-sandbox');
-// 禁用 GPU 进程沙箱，避免 GPU 驱动兼容性问题导致白屏
-app.commandLine.appendSwitch('no-sandbox');
+// 屏保视频需要自动播放；是否静音由配置决定
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+
+app.setAppUserModelId('com.wallpaper-screensaver.app');
+
+// 壁纸自定义协议必须在 app ready 之前注册。
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'wallpaper',
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      corsEnabled: true,
+      stream: true,
+    },
+  },
+]);
 
 // 崩溃日志写入文件
 const crashLogPath = path.join(app.getPath('userData'), 'crash.log');
@@ -20,11 +48,13 @@ function writeCrashLog(msg) {
   } catch {}
 }
 
-// 监听 GPU 进程崩溃
-app.on('gpu-process-crashed', (event) => {
-  const msg = 'GPU process crashed: ' + JSON.stringify(event);
-  console.error(msg);
-  writeCrashLog(msg);
+// 监听 GPU 等子进程崩溃
+app.on('child-process-gone', (_event, details) => {
+  if (details.type === 'GPU' || details.type === 'Utility') {
+    const msg = `Child process gone (${details.type}): ${JSON.stringify(details)}`;
+    console.error(msg);
+    writeCrashLog(msg);
+  }
 });
 
 // 防止未捕获异常导致崩溃
@@ -43,12 +73,76 @@ const { initConfig, getConfig, setConfig, setConfigs, onConfigChange } = require
 const IdleDetector = require('./src/main/idleDetector');
 const { syncAutoLaunch } = require('./src/main/autoLaunch');
 
+// 只允许渲染进程读取用户选择并扫描到的壁纸文件，避免自定义协议变成任意文件读取器。
+// 集合在会话内累计，避免多个窗口并发扫描时出现短暂的 403 竞态。
+const allowedWallpaperPaths = new Set();
+
+function toWallpaperURL(filePath) {
+  return `wallpaper://local/${encodeURIComponent(path.resolve(filePath))}`;
+}
+
+const MIME_TYPES = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.bmp': 'image/bmp',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mkv': 'video/x-matroska',
+  '.mov': 'video/quicktime',
+  '.avi': 'video/x-msvideo',
+};
+
+function registerWallpaperScheme() {
+  protocol.handle('wallpaper', async (request) => {
+    try {
+      const requestUrl = new URL(request.url);
+      if (requestUrl.hostname !== 'local') {
+        return new Response('Not found', { status: 404 });
+      }
+
+      const rawPath = decodeURIComponent(requestUrl.pathname.replace(/^\/+/, ''));
+      const filePath = path.resolve(rawPath);
+      if (!allowedWallpaperPaths.has(filePath)) {
+        return new Response('Forbidden', { status: 403 });
+      }
+
+      const fetchHeaders = {};
+      const range = request.headers.get('range');
+      if (range) fetchHeaders.Range = range;
+
+      const response = await net.fetch(pathToFileURL(filePath).toString(), {
+        headers: fetchHeaders,
+      });
+
+      const headers = new Headers(response.headers);
+      headers.set('Access-Control-Allow-Origin', '*');
+      headers.set('Access-Control-Expose-Headers', 'Content-Length, Content-Range, Accept-Ranges');
+      headers.set('Accept-Ranges', headers.get('Accept-Ranges') || 'bytes');
+
+      const mime = MIME_TYPES[path.extname(filePath).toLowerCase()];
+      if (mime) headers.set('Content-Type', mime);
+
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      });
+    } catch (error) {
+      console.error('壁纸协议请求失败:', error.message);
+      return new Response('Bad request', { status: 400 });
+    }
+  });
+}
+
 // 防止应用多开
 const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
   app.quit();
 } else {
   app.on('second-instance', () => {
+    windowManager.closeScreensaver();
     windowManager.showSettings();
   });
 }
@@ -57,22 +151,51 @@ if (!gotTheLock) {
 class WindowManager {
   constructor() {
     this.settingsWindow = null;
-    this.screensaverWindow = null;
+    this.screensaverWindows = [];
     this.tutorialWindow = null;
   }
 
-  loadWindowContent(win, query = '') {
+  loadWindowContent(win, windowType) {
     if (process.env.NODE_ENV === 'development' || !app.isPackaged) {
-      win.loadURL(`http://localhost:5173${query}`);
+      win.loadURL(`http://localhost:5173?window=${windowType}`);
     } else {
-      const indexPath = path.join(__dirname, 'dist', 'index.html');
-      const queryString = query.replace(/^\?/, '');
-      if (queryString) {
-        win.loadFile(indexPath, { query: { window: queryString.replace('window=', '') } });
-      } else {
-        win.loadFile(indexPath);
-      }
+      win.loadFile(path.join(__dirname, 'dist', 'index.html'), {
+        query: { window: windowType },
+      });
     }
+  }
+
+  setupRendererRecovery(win, label, reload) {
+    let crashCount = 0;
+    let lastCrashAt = 0;
+
+    win.webContents.on('render-process-gone', (_event, details) => {
+      const now = Date.now();
+      if (now - lastCrashAt > 60000) crashCount = 0;
+      crashCount += 1;
+      lastCrashAt = now;
+
+      writeCrashLog(`${label} renderer gone: ${JSON.stringify(details)} (attempt ${crashCount})`);
+
+      if (crashCount > 3) {
+        writeCrashLog(`${label} renderer crashed repeatedly; giving up`);
+        if (!win.isDestroyed()) win.destroy();
+        return;
+      }
+
+      setTimeout(() => {
+        if (!win.isDestroyed()) reload();
+      }, Math.min(1000 * crashCount, 5000));
+    });
+  }
+
+  injectWindowType(win, windowType) {
+    win.webContents.on('did-finish-load', () => {
+      if (win.isDestroyed()) return;
+      win.webContents.executeJavaScript(
+        `window.__WINDOW_TYPE__ = ${JSON.stringify(windowType)}; document.dispatchEvent(new Event("window-type-ready"));`
+      );
+    });
   }
 
   showSettings() {
@@ -92,29 +215,15 @@ class WindowManager {
         preload: path.join(__dirname, 'preload.js'),
         contextIsolation: true,
         nodeIntegration: false,
+        sandbox: true,
       },
     });
 
-    this.loadWindowContent(this.settingsWindow, '?window=settings');
-
-    // 捕获渲染进程崩溃，自动重新加载
-    this.settingsWindow.webContents.on('render-process-gone', (_event, details) => {
-      const msg = 'Settings renderer gone: ' + JSON.stringify(details);
-      console.error(msg);
-      writeCrashLog(msg);
-      setTimeout(() => {
-        if (this.settingsWindow && !this.settingsWindow.isDestroyed()) {
-          this.loadWindowContent(this.settingsWindow, '?window=settings');
-        }
-      }, 1000);
-    });
-
-    // 窗口加载完成后注入窗口类型标识
-    this.settingsWindow.webContents.on('did-finish-load', () => {
-      this.settingsWindow.webContents.executeJavaScript(
-        'window.__WINDOW_TYPE__ = "settings"; document.dispatchEvent(new Event("window-type-ready"));'
-      );
-    });
+    this.loadWindowContent(this.settingsWindow, 'settings');
+    this.setupRendererRecovery(this.settingsWindow, 'Settings', () =>
+      this.loadWindowContent(this.settingsWindow, 'settings')
+    );
+    this.injectWindowType(this.settingsWindow, 'settings');
 
     // 关闭时隐藏而非销毁
     this.settingsWindow.on('close', (e) => {
@@ -129,59 +238,86 @@ class WindowManager {
     });
   }
 
-  showScreensaver() {
-    if (this.screensaverWindow && !this.screensaverWindow.isDestroyed()) {
-      this.screensaverWindow.show();
-      this.screensaverWindow.focus();
-      this.screensaverWindow.setFullScreen(true);
-      return;
-    }
-
-    this.screensaverWindow = new BrowserWindow({
+  createScreensaverWindow(display) {
+    const { x, y, width, height } = display.bounds;
+    const win = new BrowserWindow({
+      x,
+      y,
+      width,
+      height,
       frame: false,
       skipTaskbar: true,
       show: false,
+      resizable: false,
+      movable: false,
+      minimizable: false,
+      maximizable: false,
+      fullscreenable: true,
+      alwaysOnTop: true,
+      backgroundColor: '#000000',
       webPreferences: {
         preload: path.join(__dirname, 'preload.js'),
         contextIsolation: true,
         nodeIntegration: false,
+        sandbox: true,
+        backgroundThrottling: false,
       },
     });
 
-    // 先设置全屏再显示，确保任务栏被隐藏
-    this.screensaverWindow.setFullScreen(true);
-    this.screensaverWindow.show();
+    this.screensaverWindows.push(win);
 
-    this.loadWindowContent(this.screensaverWindow, '?window=screensaver');
+    win.setMenuBarVisibility(false);
+    win.setAlwaysOnTop(true, 'screen-saver');
 
-    // 捕获渲染进程崩溃，自动重新加载
-    this.screensaverWindow.webContents.on('render-process-gone', (_event, details) => {
-      const msg = 'Screensaver renderer gone: ' + JSON.stringify(details);
-      console.error(msg);
-      writeCrashLog(msg);
-      setTimeout(() => {
-        if (this.screensaverWindow && !this.screensaverWindow.isDestroyed()) {
-          this.loadWindowContent(this.screensaverWindow, '?window=screensaver');
-        }
-      }, 1000);
+    // 先设置全屏再显示，确保任务栏被隐藏。
+    win.setFullScreen(true);
+    win.show();
+
+    this.loadWindowContent(win, 'screensaver');
+    this.setupRendererRecovery(win, `Screensaver[${display.id}]`, () =>
+      this.loadWindowContent(win, 'screensaver')
+    );
+    this.injectWindowType(win, 'screensaver');
+
+    win.on('closed', () => {
+      this.screensaverWindows = this.screensaverWindows.filter((w) => w !== win);
+      if (this.screensaverWindows.length === 0) {
+        idleDetector.resetScreensaverActive();
+      }
     });
 
-    // 窗口加载完成后注入窗口类型标识
-    this.screensaverWindow.webContents.on('did-finish-load', () => {
-      this.screensaverWindow.webContents.executeJavaScript(
-        'window.__WINDOW_TYPE__ = "screensaver"; document.dispatchEvent(new Event("window-type-ready"));'
-      );
+    return win;
+  }
+
+  showScreensaver() {
+    const alive = this.screensaverWindows.filter((win) => !win.isDestroyed());
+    if (alive.length > 0) {
+      for (const win of alive) {
+        win.show();
+        win.setAlwaysOnTop(true, 'screen-saver');
+      }
+      alive[0].focus();
+      return;
+    }
+
+    this.screensaverWindows = [];
+    const displays = screen.getAllDisplays();
+    const primaryId = screen.getPrimaryDisplay().id;
+
+    displays.forEach((display) => {
+      this.createScreensaverWindow(display);
     });
 
-    this.screensaverWindow.on('closed', () => {
-      this.screensaverWindow = null;
-      idleDetector.resetScreensaverActive();
-    });
+    const primaryIndex = displays.findIndex((display) => display.id === primaryId);
+    const primaryWindow = this.screensaverWindows[primaryIndex >= 0 ? primaryIndex : 0];
+    if (primaryWindow && !primaryWindow.isDestroyed()) {
+      primaryWindow.focus();
+    }
   }
 
   closeScreensaver() {
-    if (this.screensaverWindow && !this.screensaverWindow.isDestroyed()) {
-      this.screensaverWindow.close();
+    for (const win of [...this.screensaverWindows]) {
+      if (!win.isDestroyed()) win.close();
     }
   }
 
@@ -200,11 +336,11 @@ class WindowManager {
       webPreferences: {
         contextIsolation: true,
         nodeIntegration: false,
+        sandbox: true,
       },
     });
 
-    const tutorialPath = path.join(__dirname, 'tutorial.html');
-    this.tutorialWindow.loadFile(tutorialPath);
+    this.tutorialWindow.loadFile(path.join(__dirname, 'tutorial.html'));
 
     this.tutorialWindow.on('closed', () => {
       this.tutorialWindow = null;
@@ -216,9 +352,7 @@ class WindowManager {
       this.settingsWindow.removeAllListeners('close');
       this.settingsWindow.close();
     }
-    if (this.screensaverWindow && !this.screensaverWindow.isDestroyed()) {
-      this.screensaverWindow.close();
-    }
+    this.closeScreensaver();
     if (this.tutorialWindow && !this.tutorialWindow.isDestroyed()) {
       this.tutorialWindow.close();
     }
@@ -232,62 +366,46 @@ const idleDetector = new IdleDetector();
 
 // ========== 配置 IPC ==========
 function registerConfigHandlers() {
-  ipcMain.handle('config:get', () => {
-    return getConfig();
-  });
+  ipcMain.handle('config:get', () => getConfig());
 
-  ipcMain.handle('app:getVersion', () => {
-    return app.getVersion();
-  });
+  ipcMain.handle('app:getVersion', () => app.getVersion());
 
   ipcMain.handle('screen:getSize', () => {
-    const { screen } = require('electron');
     const primaryDisplay = screen.getPrimaryDisplay();
     const { width, height } = primaryDisplay.size;
     return { width, height, ratio: width / height };
   });
 
-  ipcMain.handle('config:set', (event, key, value) => {
-    const newConfig = setConfig(key, value);
-    BrowserWindow.getAllWindows().forEach((win) => {
-      win.webContents.send('config:changed', newConfig);
-    });
-    return newConfig;
-  });
+  ipcMain.handle('config:set', (event, key, value) => setConfig(key, value));
 
-  ipcMain.handle('config:setMany', (event, obj) => {
-    const newConfig = setConfigs(obj);
-    BrowserWindow.getAllWindows().forEach((win) => {
-      win.webContents.send('config:changed', newConfig);
-    });
-    return newConfig;
-  });
+  ipcMain.handle('config:setMany', (event, obj) => setConfigs(obj));
 
-  onConfigChange((newConfig) => {
+  onConfigChange((newConfig, oldValue) => {
     BrowserWindow.getAllWindows().forEach((win) => {
-      win.webContents.send('config:changed', newConfig);
+      if (!win.isDestroyed()) win.webContents.send('config:changed', newConfig);
     });
-    syncAutoLaunch(newConfig);
-    updateTrayMenu();
-    idleDetector.setThreshold(newConfig.idleMinutes, newConfig.idleSeconds);
-    idleDetector.setSkipIfFullscreen(newConfig.skipIfFullscreen !== false);
+
+    if (!oldValue || oldValue.autoStart !== newConfig.autoStart) {
+      syncAutoLaunch(newConfig);
+      updateTrayMenu();
+    }
+
+    if (
+      !oldValue ||
+      oldValue.idleMinutes !== newConfig.idleMinutes ||
+      oldValue.idleSeconds !== newConfig.idleSeconds
+    ) {
+      idleDetector.setThreshold(newConfig.idleMinutes, newConfig.idleSeconds);
+    }
+
+    if (!oldValue || oldValue.skipIfFullscreen !== newConfig.skipIfFullscreen) {
+      idleDetector.setSkipIfFullscreen(newConfig.skipIfFullscreen !== false);
+    }
   });
 }
 
 // ========== 窗口控制 IPC ==========
 function registerWindowHandlers() {
-  ipcMain.on('open-settings', () => {
-    windowManager.showSettings();
-  });
-
-  ipcMain.on('close-screensaver', () => {
-    windowManager.closeScreensaver();
-  });
-
-  ipcMain.on('start-preview', () => {
-    windowManager.showScreensaver();
-  });
-
   ipcMain.on('user-activity', () => {
     windowManager.closeScreensaver();
   });
@@ -333,6 +451,8 @@ function registerDialogHandlers() {
 function registerWallpaperHandlers() {
   const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.bmp']);
   const VIDEO_EXTS = new Set(['.mp4', '.webm', '.mkv', '.avi', '.hevc', '.h265', '.mov']);
+  const MAX_FILES = 5000;
+  const MAX_DEPTH = 5;
 
   ipcMain.handle('wallpaper:scan', async () => {
     const config = getConfig();
@@ -342,37 +462,58 @@ function registerWallpaperHandlers() {
     const allFiles = [];
     const seenPaths = new Set();
 
+    // 只增不减：多个窗口可能同时扫描，清空会造成短暂的 403 竞态。
+    // 集合中的路径都来自用户选择的文件夹/文件，保留旧路径不会扩大权限范围。
+
     function addFile(filePath, type) {
       const normalized = path.resolve(filePath);
       if (seenPaths.has(normalized)) return;
+      if (!fs.existsSync(normalized)) return;
       seenPaths.add(normalized);
-      allFiles.push({ name: path.basename(filePath), path: filePath, type });
+      allowedWallpaperPaths.add(normalized);
+      allFiles.push({
+        name: path.basename(normalized),
+        path: normalized,
+        type,
+        src: toWallpaperURL(normalized),
+      });
     }
 
-    // 扫描文件夹
-    if (wallpaperPath) {
+    async function scanDirectory(dir, depth) {
+      if (depth > MAX_DEPTH || allFiles.length >= MAX_FILES) return;
+
+      let entries;
       try {
-        const entries = await fs.promises.readdir(wallpaperPath, { withFileTypes: true });
-        for (const entry of entries) {
-          if (!entry.isFile()) continue;
-          const ext = path.extname(entry.name).toLowerCase();
-          let type = null;
-          if (IMAGE_EXTS.has(ext)) type = 'image';
-          else if (VIDEO_EXTS.has(ext)) type = 'video';
-          if (!type) continue;
-          addFile(path.join(wallpaperPath, entry.name), type);
+        entries = await fs.promises.readdir(dir, { withFileTypes: true });
+      } catch {
+        return;
+      }
+
+      for (const entry of entries) {
+        if (allFiles.length >= MAX_FILES) return;
+        if (entry.name.startsWith('.')) continue;
+
+        const fullPath = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          await scanDirectory(fullPath, depth + 1);
+          continue;
         }
-      } catch (err) {
-        console.error('Failed to scan wallpaper directory:', err);
+        if (!entry.isFile()) continue;
+
+        const ext = path.extname(entry.name).toLowerCase();
+        const type = IMAGE_EXTS.has(ext) ? 'image' : VIDEO_EXTS.has(ext) ? 'video' : null;
+        if (type) addFile(fullPath, type);
       }
     }
 
-    // 添加单独选择的图片
+    if (wallpaperPath) {
+      await scanDirectory(wallpaperPath, 0);
+    }
+
     for (const imgPath of extraImages) {
       addFile(imgPath, 'image');
     }
 
-    // 添加单独选择的视频
     for (const vidPath of extraVideos) {
       addFile(vidPath, 'video');
     }
@@ -389,9 +530,7 @@ function createTray() {
     const iconPath = path.join(__dirname, 'assets', 'tray-icon.png');
     const trayIcon = nativeImage.createFromPath(iconPath);
     if (trayIcon.isEmpty()) {
-      // 图标文件不存在时用空白图标
-      const emptyIcon = nativeImage.createEmpty();
-      tray = new Tray(emptyIcon);
+      tray = new Tray(nativeImage.createEmpty());
     } else {
       tray = new Tray(trayIcon.resize({ width: 16, height: 16 }));
     }
@@ -408,6 +547,7 @@ function createTray() {
 }
 
 function updateTrayMenu() {
+  if (!tray) return;
   const config = getConfig();
   const contextMenu = Menu.buildFromTemplate([
     {
@@ -431,7 +571,6 @@ function updateTrayMenu() {
       checked: config.autoStart,
       click: (menuItem) => {
         setConfig('autoStart', menuItem.checked);
-        updateTrayMenu();
       },
     },
     {
@@ -454,10 +593,13 @@ function updateTrayMenu() {
 app.whenReady().then(async () => {
   await initConfig();
 
-  // 自动授权媒体权限（系统音频采集需要）
-  session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
-    callback(true);
+  registerWallpaperScheme();
+
+  // 本应用不需要摄像头、麦克风、通知等权限，默认全部拒绝。
+  session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => {
+    callback(false);
   });
+  session.defaultSession.setPermissionCheckHandler(() => false);
 
   registerConfigHandlers();
   registerWindowHandlers();
@@ -474,9 +616,15 @@ app.whenReady().then(async () => {
   idleDetector.onActivity = () => windowManager.closeScreensaver();
   idleDetector.start();
 
-  // 版本记录
-  const currentVersion = app.getVersion();
-  setConfig('lastVersion', currentVersion);
+  // 休眠/锁屏恢复后，关闭可能残留的屏保窗口。
+  powerMonitor.on('resume', () => {
+    idleDetector.resetScreensaverActive();
+    windowManager.closeScreensaver();
+  });
+  powerMonitor.on('unlock-screen', () => {
+    idleDetector.resetScreensaverActive();
+    windowManager.closeScreensaver();
+  });
 
   // 首次启动时自动打开设置窗口（firstRun 由前端 WelcomeDialog 关闭后设为 false）
   if (config.firstRun) {
@@ -485,7 +633,7 @@ app.whenReady().then(async () => {
 });
 
 // 所有窗口关闭时不退出应用（托盘常驻）
-app.on('window-all-closed', (e) => {
+app.on('window-all-closed', () => {
   // 不退出，保持托盘运行
 });
 

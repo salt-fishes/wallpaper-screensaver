@@ -14,7 +14,7 @@
 
 ; ---------- Uninstall: confirm and close app ----------
 !macro customUnInit
-  MessageBox MB_OKCANCEL "Are you sure you want to uninstall Wallpaper Screensaver?" IDOK +2
+  MessageBox MB_OKCANCEL "确定要卸载 Wallpaper Screensaver 吗？" IDOK +2
   Quit
   ; Close running app before uninstalling
   nsExec::ExecToStack 'taskkill /IM "WallpaperScreensaver.exe" /F'

@@ -1,5 +1,6 @@
 import { useState, useEffect, Component } from 'react';
 import { WindowProvider, useWindow } from './renderer/contexts/WindowContext';
+import { ConfigProvider } from './renderer/contexts/ConfigContext';
 import SettingsApp from './renderer/settings/SettingsApp';
 import ScreensaverApp from './renderer/screensaver/ScreensaverApp';
 import './renderer/styles/macOS.css';
@@ -95,8 +96,10 @@ function App() {
   return (
     <ErrorBoundary>
       <WindowProvider>
-        {!ready && <SplashScreen />}
-        {ready && <AppContent />}
+        <ConfigProvider>
+          {!ready && <SplashScreen />}
+          {ready && <AppContent />}
+        </ConfigProvider>
       </WindowProvider>
     </ErrorBoundary>
   );

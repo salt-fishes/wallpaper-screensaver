@@ -40,6 +40,9 @@ export default function WelcomeDialog({ config, setConfig, setMany }) {
             添加视频
           </button>
         </div>
+        <button className="welcome-skip-btn" onClick={() => setMany({ firstRun: false })}>
+          稍后设置
+        </button>
       </div>
     </div>
   );

@@ -23,12 +23,20 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  overflow: hidden;
   transition: opacity 1s ease-in-out;
 }
 
+.wallpaper-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* ========== Ken Burns 效果 ========== */
-.wallpaper-img.ken-burns {
+.wallpaper-photo.ken-burns {
   will-change: transform;
 }
 
@@ -50,11 +58,11 @@
 }
 
 /* Image fit modes */
-.wallpaper-img.fit-contain {
+.wallpaper-photo.fit-contain {
   object-fit: contain;
 }
 
-.wallpaper-img.fit-stretch {
+.wallpaper-photo.fit-stretch {
   object-fit: fill;
 }
 

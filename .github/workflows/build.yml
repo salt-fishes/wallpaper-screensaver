@@ -1,0 +1,39 @@
+name: Build
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  renderer:
+    name: Renderer build
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Syntax check main process
+        run: |
+          node --check main.js
+          node --check preload.js
+          node --check src/main/config.js
+          node --check src/main/idleDetector.js
+          node --check src/main/fullscreenDetector.js
+          node --check src/main/autoLaunch.js
+
+      - name: Build renderer
+        run: npm run build

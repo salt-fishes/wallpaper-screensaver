@@ -2,6 +2,19 @@ import { useState, useEffect } from 'react';
 
 const CHANGELOG = [
   {
+    version: '3.1.5',
+    items: [
+      { type: 'fix', text: '修复打包后全屏检测脚本无法执行、最大化窗口被误判为全屏的问题' },
+      { type: 'fix', text: '修复 Ken Burns 与缩放/滑动/模糊转场冲突，转场动画现在可以正常播放' },
+      { type: 'fix', text: '修复视频音量设置无效、视频格式不支持时卡在黑屏的问题' },
+      { type: 'fix', text: '修复开发模式无法加载本地壁纸、农历在开发模式为空的问题' },
+      { type: 'feature', text: '多显示器屏保 — 每个显示器独立全屏显示' },
+      { type: 'improve', text: '预览与屏保共用同一套渲染、天气/电池/座右铭逻辑，效果保持一致' },
+      { type: 'improve', text: '清理旧配置键；设置滑杆写入防抖，减少磁盘和注册表操作' },
+      { type: 'improve', text: '安全加固 — 移除 no-sandbox、默认拒绝权限、生产构建加入 CSP' },
+    ],
+  },
+  {
     version: '3.1.0',
     items: [
       { type: 'feature', text: '时钟主题系统重构 — 12种全新设计风格，每种有独特排版/字体/边框/背景' },
@@ -90,7 +103,7 @@ const CHANGELOG = [
 
 export default function GeneralSettings({ config, setConfig }) {
   const [changelogOpen, setChangelogOpen] = useState(false);
-  const [appVersion, setAppVersion] = useState('3.1.0');
+  const [appVersion, setAppVersion] = useState('');
 
   useEffect(() => {
     window.electronAPI?.getVersion?.().then((v) => {
@@ -136,15 +149,15 @@ export default function GeneralSettings({ config, setConfig }) {
           </div>
           <div className="about-row">
             <span className="about-label">当前版本</span>
-            <span className="about-value">v{appVersion}</span>
+            <span className="about-value">v{appVersion || '—'}</span>
           </div>
           <div className="about-row">
             <span className="about-label">开发者</span>
-            <span className="about-value">咸鱼</span>
+            <span className="about-value">salt-fishes</span>
           </div>
           <div className="about-row">
-            <span className="about-label">联系方式</span>
-            <span className="about-value">xunguang255@163.com</span>
+            <span className="about-label">项目主页</span>
+            <span className="about-value">salt-fishes/wallpaper-screensaver</span>
           </div>
         </div>
 

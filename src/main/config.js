@@ -50,8 +50,10 @@ const defaultConfig = {
   // 通用
   autoStart: false,         // 开机自启
   firstRun: true,           // 首次启动标记
-  lastVersion: '',          // 上次运行的版本号（用于检测更新）
 };
+
+// 旧版本遗留的配置键，启动时清理，避免配置文件长期积累无效字段。
+const STALE_KEYS = ['clockStyle', 'showClock', 'showAudioVisualizer', 'lastVersion'];
 
 let store = null;
 
@@ -61,6 +63,9 @@ async function initConfig() {
     name: 'wallpaper-screensaver-config',
     defaults: defaultConfig,
   });
+  for (const key of STALE_KEYS) {
+    if (store.has(key)) store.delete(key);
+  }
   return store;
 }
 

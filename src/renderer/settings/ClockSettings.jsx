@@ -1,4 +1,5 @@
 import { CLOCK_THEMES, TIERS, getThemeTunables, getThemeDefaults } from '../data/clockThemes';
+import ConfigSlider from './ConfigSlider';
 
 export default function ClockSettings({ config, setConfig, setMany }) {
   const currentTheme = config.clockPreset || 'frosted';
@@ -22,13 +23,11 @@ export default function ClockSettings({ config, setConfig, setMany }) {
           <div className="settings-row-label">{t.label}</div>
           <div className="settings-row-right">
             <div className="macos-slider-container">
-              <input
-                type="range"
-                className="macos-slider"
+              <ConfigSlider
                 min={t.min}
                 max={t.max}
                 value={val}
-                onChange={(e) => handleTunableChange(t.key, parseInt(e.target.value))}
+                onChange={(next) => handleTunableChange(t.key, next)}
               />
               <span className="macos-slider-value">{val}{t.unit || ''}</span>
             </div>
@@ -165,7 +164,7 @@ export default function ClockSettings({ config, setConfig, setMany }) {
       <div className="settings-card">
         <div className="settings-row" style={{ justifyContent: 'center' }}>
           <div className="settings-row-sublabel" style={{ textAlign: 'center' }}>
-            在预览区或屏保界面拖拽时钟即可调整位置
+            在右侧预览区拖拽时钟即可调整位置
           </div>
         </div>
 
@@ -206,7 +205,12 @@ export default function ClockSettings({ config, setConfig, setMany }) {
           <div className="settings-row-label">字号</div>
           <div className="settings-row-right">
             <div className="macos-slider-container">
-              <input type="range" className="macos-slider" min="40" max="200" value={config.clockFontSize} onChange={(e) => setConfig('clockFontSize', parseInt(e.target.value))} />
+              <ConfigSlider
+                min={40}
+                max={200}
+                value={config.clockFontSize}
+                onChange={(next) => setConfig('clockFontSize', next)}
+              />
               <span className="macos-slider-value">{config.clockFontSize}</span>
             </div>
           </div>

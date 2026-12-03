@@ -1,70 +1,97 @@
 const { powerMonitor } = require('electron');
 const { isOtherAppFullscreen } = require('./fullscreenDetector');
 
+const FULLSCREEN_RECHECK_MS = 5000;
+
 class IdleDetector {
   constructor() {
     this.intervalId = null;
-    this.idleThreshold = 300; // 默认 5 分钟（秒）
+    this.idleThreshold = 300; // seconds
     this.isScreensaverActive = false;
-    this.skipIfFullscreen = true; // 其他应用全屏时不触发
-    this.onIdle = null; // 闲置触发回调
-    this.onActivity = null; // 用户恢复活动回调
+    this.skipIfFullscreen = true;
+    this.onIdle = null;
+    this.onActivity = null;
+
+    this._fullscreenPending = false;
+    this._lastFullscreenCheck = 0;
   }
 
   /**
-   * 设置闲置阈值
-   * @param {number} minutes - 分钟
-   * @param {number} seconds - 秒
+   * @param {number} minutes
+   * @param {number} seconds
    */
   setThreshold(minutes, seconds) {
-    this.idleThreshold = (minutes || 0) * 60 + (seconds || 0);
+    const m = Math.max(0, Number(minutes) || 0);
+    const s = Math.max(0, Number(seconds) || 0);
+    this.idleThreshold = m * 60 + s;
   }
 
-  /**
-   * 设置是否跳过全屏应用
-   * @param {boolean} skip
-   */
   setSkipIfFullscreen(skip) {
-    this.skipIfFullscreen = skip;
+    this.skipIfFullscreen = skip !== false;
   }
 
-  /**
-   * 重置屏保活跃标志（屏保窗口关闭时调用）
-   */
   resetScreensaverActive() {
     this.isScreensaverActive = false;
   }
 
-  /**
-   * 启动闲置检测
-   */
   start() {
     this.stop();
-    this.intervalId = setInterval(() => {
-      const idleTime = powerMonitor.getSystemIdleTime();
-
-      if (!this.isScreensaverActive && idleTime >= this.idleThreshold) {
-        // Check if another app is fullscreen (skip if so)
-        if (this.skipIfFullscreen && isOtherAppFullscreen()) {
-          return; // Don't trigger screensaver
-        }
-        this.isScreensaverActive = true;
-        if (this.onIdle) this.onIdle();
-      } else if (this.isScreensaverActive && idleTime === 0) {
-        this.isScreensaverActive = false;
-        if (this.onActivity) this.onActivity();
-      }
-    }, 1000);
+    this.intervalId = setInterval(() => this._tick(), 1000);
   }
 
-  /**
-   * 停止闲置检测
-   */
   stop() {
     if (this.intervalId) {
       clearInterval(this.intervalId);
       this.intervalId = null;
     }
+  }
+
+  _tick() {
+    const idleTime = powerMonitor.getSystemIdleTime();
+
+    if (this.isScreensaverActive) {
+      if (idleTime === 0) {
+        this.isScreensaverActive = false;
+        if (this.onActivity) this.onActivity();
+      }
+      return;
+    }
+
+    if (idleTime < this.idleThreshold) return;
+
+    if (!this.skipIfFullscreen) {
+      this._trigger();
+      return;
+    }
+
+    // Do not overlap checks, and re-check at most once every few seconds.
+    if (this._fullscreenPending) return;
+    const now = Date.now();
+    if (now - this._lastFullscreenCheck < FULLSCREEN_RECHECK_MS) return;
+
+    this._lastFullscreenCheck = now;
+    this._fullscreenPending = true;
+
+    isOtherAppFullscreen()
+      .then((fullscreen) => {
+        if (fullscreen || this.isScreensaverActive) return;
+        // The user may have become active while PowerShell was running.
+        if (powerMonitor.getSystemIdleTime() < this.idleThreshold) return;
+        this._trigger();
+      })
+      .catch(() => {
+        // Fail open: if detection fails, show the screensaver rather than
+        // silently never showing it.
+      })
+      .finally(() => {
+        this._fullscreenPending = false;
+      });
+  }
+
+  _trigger() {
+    if (this.isScreensaverActive) return;
+    this.isScreensaverActive = true;
+    if (this.onIdle) this.onIdle();
   }
 }
 

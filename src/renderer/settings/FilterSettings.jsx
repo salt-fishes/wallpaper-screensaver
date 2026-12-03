@@ -1,4 +1,5 @@
 import { FILTERS } from '../data/filters';
+import ConfigSlider from './ConfigSlider';
 
 export default function FilterSettings({ config, setConfig }) {
   const currentFilter = config.wallpaperFilter || 'none';
@@ -7,8 +8,8 @@ export default function FilterSettings({ config, setConfig }) {
     setConfig('wallpaperFilter', filterId);
   };
 
-  const handleIntensityChange = (e) => {
-    setConfig('filterIntensity', parseInt(e.target.value));
+  const handleIntensityChange = (value) => {
+    setConfig('filterIntensity', value);
   };
 
   return (
@@ -42,11 +43,9 @@ export default function FilterSettings({ config, setConfig }) {
             <div className="settings-row-label">滤镜强度</div>
             <div className="settings-row-right">
               <div className="macos-slider-container">
-                <input
-                  type="range"
-                  className="macos-slider"
-                  min="5"
-                  max="100"
+                <ConfigSlider
+                  min={5}
+                  max={100}
                   value={config.filterIntensity ?? 30}
                   onChange={handleIntensityChange}
                 />
@@ -81,13 +80,11 @@ export default function FilterSettings({ config, setConfig }) {
             <div className="settings-row-label">动画幅度</div>
             <div className="settings-row-right">
               <div className="macos-slider-container">
-                <input
-                  type="range"
-                  className="macos-slider"
-                  min="10"
-                  max="100"
+                <ConfigSlider
+                  min={10}
+                  max={100}
                   value={config.kenBurnsSpeed ?? 40}
-                  onChange={(e) => setConfig('kenBurnsSpeed', parseInt(e.target.value))}
+                  onChange={(next) => setConfig('kenBurnsSpeed', next)}
                 />
                 <span className="macos-slider-value">{config.kenBurnsSpeed ?? 40}</span>
               </div>
