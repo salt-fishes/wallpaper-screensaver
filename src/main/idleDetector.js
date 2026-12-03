@@ -1,7 +1,7 @@
 const { powerMonitor } = require('electron');
 const { isOtherAppFullscreen } = require('./fullscreenDetector');
 
-const FULLSCREEN_RECHECK_MS = 5000;
+const FULLSCREEN_RECHECK_MS = 10000;
 
 class IdleDetector {
   constructor() {

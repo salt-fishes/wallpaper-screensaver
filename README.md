@@ -174,7 +174,7 @@ npm run package:dir
 - **主进程**负责窗口生命周期、托盘、配置持久化、开机自启、闲置/全屏检测和壁纸协议。
 - **渲染进程**只通过 `preload.js` 暴露的 API 访问系统能力，不直接使用 Node。
 - **壁纸协议**：主进程把扫描到的绝对路径编码为 `wallpaper://local/<encoded-path>`，协议处理器只放行用户选择并扫描到的文件，并附带 CORS 头，保证画布亮度采样可用。
-- **全屏检测**：PowerShell 脚本在运行时复制到 `app.getPath('userData')`，避免从 `app.asar` 内执行；检测异步、单飞、缓存 4 秒，闲置时最多每 5 秒检查一次。
+- **全屏检测**：PowerShell 脚本在运行时复制到 `app.getPath('userData')`，避免从 `app.asar` 内执行；检测异步、单飞、缓存 4 秒，闲置时最多每 10 秒检查一次。
 - **预览一致性**：设置页预览和真实屏保共用 `ScreensaverView`，天气/电池/座右铭共用 `useScreensaverInfo`，智能配色共用 `useAutoClockColor`。
 
 ## 更新记录
