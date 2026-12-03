@@ -20,23 +20,32 @@ const defaultConfig = {
   wallpaperFilter: 'none',  // 滤镜：none/dim/blur/grayscale/sepia/saturate/contrast/cool/warm/invert/vignette
   filterIntensity: 30,      // 滤镜强度 (0-100)
   kenBurns: true,           // Ken Burns 效果：缓慢平移缩放
-  kenBurnsSpeed: 40,        // Ken Burns 动画幅度 (10-100，数值越大效果越明显)
+  kenBurnsSpeed: 45,        // Ken Burns 动画幅度 (10-100，数值越大效果越明显)
 
   // 时钟样式
   showTime: true,            // 显示时间数字
   showDate: true,            // 显示日期
-  clockPreset: 'frosted',    // 预设主题：swiss/mono/outline/poster/noir/paper/brutalist/ink/frosted/aurora/neon/liquid
+  clockPreset: 'frosted',    // 预设主题：swiss/poster/type/noir/paper/ink/frosted/solar
   clockAlign: 'center',      // 文本对齐：left/center/right
   clockFontSize: 116,        // 时钟字号
   clockColor: '#FAFAF8',    // 时钟颜色
   clockFormat: '24h',       // 12h/24h
   showSeconds: true,        // 显示秒数
-  clockFont: 'system',      // 字体：system/serif/mono/elegant
+  clockFont: 'system',      // 字体：system/serif/mono/elegant/condensed
   clockPosition: { x: 0.5, y: 0.5 }, // 时钟位置（0~1）
   glassBlur: 28,            // 毛玻璃模糊强度 (0-50)
   glassOpacity: 8,          // 毛玻璃背景透明度 (0-30)
   glassRadius: 28,          // 毛玻璃圆角 (0-48)
   autoColor: false,         // 智能配色：根据壁纸亮度自动调整时钟颜色
+  performanceMode: false,   // 性能模式：关闭毛玻璃、光晕与 Ken Burns
+
+  // 主题微调（4.0 新增）
+  typeWeight: 300,          // 活字：时间字重
+  typeTracking: -2,         // 活字：时间字距 (px)
+  typeRule: true,           // 活字：日期分隔线
+  solarWarmth: 60,          // 日落：暖色强度 (0-100)
+  solarGlow: 50,            // 日落：柔光强度 (0-100)
+  themeMigratedTo4: false,  // 4.0 一次性主题迁移提示
 
   // 信息展示
   showWeather: false,       // 显示天气
@@ -53,7 +62,27 @@ const defaultConfig = {
 };
 
 // 旧版本遗留的配置键，启动时清理，避免配置文件长期积累无效字段。
-const STALE_KEYS = ['clockStyle', 'showClock', 'showAudioVisualizer', 'lastVersion'];
+const STALE_KEYS = [
+  'clockStyle',
+  'showClock',
+  'showAudioVisualizer',
+  'lastVersion',
+  // 4.0 移除的主题专属微调键
+  'monoAccent',
+  'monoBorder',
+  'outlineWidth',
+  'outlineGlow',
+  'brutBorderW',
+  'brutBorderC',
+  'auroraSpeed',
+  'neonColor',
+  'neonIntensity',
+  'liquidSheen',
+];
+
+// 4.0 保留的 8 个主题；旧主题 ID 不做别名，统一回退到 frosted。
+const VALID_CLOCK_PRESETS = ['swiss', 'poster', 'type', 'noir', 'paper', 'ink', 'frosted', 'solar'];
+const DEFAULT_CLOCK_PRESET = 'frosted';
 
 let store = null;
 
@@ -66,6 +95,13 @@ async function initConfig() {
   for (const key of STALE_KEYS) {
     if (store.has(key)) store.delete(key);
   }
+
+  // 3.x 的主题 ID 在 4.0 中已移除：回退到默认主题，并记录一次性提示。
+  if (!VALID_CLOCK_PRESETS.includes(store.get('clockPreset'))) {
+    store.set('clockPreset', DEFAULT_CLOCK_PRESET);
+    store.set('themeMigratedTo4', true);
+  }
+
   return store;
 }
 

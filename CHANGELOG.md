@@ -1,12 +1,46 @@
 # 更新记录
 
+## v4.0.0 — 2026-12-03
+
+### 破坏性变更
+
+- 主题从 12 个精简为 8 个：移除 `mono`（终端）、`outline`（描边）、`brutalist`（粗野）、`aurora`（极光）、`neon`（霓虹）、`liquid`（液态）。
+- 已移除的主题 ID 不做别名映射，旧配置统一回退到 `frosted`（磨砂），并显示一次性迁移提示。
+- 清理旧主题专属配置键：`monoAccent`、`monoBorder`、`outlineWidth`、`outlineGlow`、`brutBorderW`、`brutBorderC`、`auroraSpeed`、`neonColor`、`neonIntensity`、`liquidSheen`。
+
+### 新增
+
+- 8 个精品主题：保留瑞士、海报、黑色电影、羊皮纸、水墨、磨砂；新增活字（`type`）与日落（`solar`）。
+- 时钟设置改为 4 段标签页：主题 / 排版 / 颜色与背景 / 位置与动效。
+- 主题卡片使用真实字体、颜色、玻璃/面板 CSS 渲染，并支持按极简 / 均衡 / 华丽筛选。
+- 性能模式：关闭毛玻璃、柔光与 Ken Burns，适合低端 GPU / 远程桌面。
+- 设置页“全屏预览”，通过 `preview:start` IPC 直接打开真实屏保。
+- 主题数据结构拆分为 `visual`（皮肤）与 `layout`（推荐排版）；新增 `getThemeVisualDefaults` / `getThemeLayoutDefaults`。
+- 新增配置项：`performanceMode`、`typeWeight`、`typeTracking`、`typeRule`、`solarWarmth`、`solarGlow`、`themeMigratedTo4`。
+- 支持 `prefers-reduced-motion`，系统开启“减少动态效果”时关闭 Ken Burns 与转场。
+- 设置窗口从 800×600 扩大到 920×760，并按屏幕工作区自动收缩。
+
+### 改进
+
+- 切换主题只应用皮肤，保留用户调好的字号、对齐和位置；需要主题排版时点“应用推荐布局”。
+- 主题微调项按类型归入排版 / 颜色 / 面板分组，不再堆在主题卡片下方。
+- 字体选项补充“致密体”；排版页显示 5 种字体的真实示例。
+- 预览区改为横向布局：左侧实时预览，右侧显示当前主题、GPU 分档与全屏预览按钮。
+- Ken Burns 重写：
+  - 缩放幅度映射为 2%–12%，`startScale = 1 + amplitude × 0.35`、`endScale = 1 + amplitude`。
+  - 改为 `translate3d(...) scale(...)`，平移不被缩放放大；平移量随缩放增长并限制在安全范围内。
+  - 去掉 `alternate` 来回摆动，使用 `forwards`，时长 `max(4, 切换间隔 - 1)` 秒。
+  - 8 个方向随机；`contain` / `stretch` 自动降级为纯缩放。
+  - 隐藏层暂停动画，`will-change` 只保留在可见层。
+- 转场动画从“视频设置”移到“时钟样式 → 位置与动效”；Ken Burns 从“滤镜”移入同一页。
+
 ## v3.1.5 — 2026-12-03
 
 ### 修复
 
 - 修复打包后全屏检测脚本无法执行的问题：脚本改为运行时复制到 `userData`，不再从 `app.asar` 内运行。
 - 修复最大化窗口被误判为全屏、导致屏保不触发的问题；只识别真正的全屏窗口。
-- 全屏检测改为异步、单飞、4 秒缓存、最多 5 秒检查一次，不再阻塞主进程。
+- 全屏检测改为异步、单飞、4 秒缓存、最多 10 秒检查一次，不再阻塞主进程。
 - 修复 Ken Burns 内联动画覆盖缩放/滑动/模糊转场的问题，转场和 Ken Burns 可以同时播放。
 - 修复视频音量设置无效的问题；音量大于 0 时取消静音。
 - 视频格式不支持或解码失败时自动跳到下一个，避免卡在黑屏。

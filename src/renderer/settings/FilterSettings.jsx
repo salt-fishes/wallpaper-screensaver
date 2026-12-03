@@ -55,43 +55,6 @@ export default function FilterSettings({ config, setConfig }) {
           </div>
         </div>
       )}
-
-      <div className="settings-card" style={{ marginTop: 12 }}>
-        <div className="settings-row">
-          <div>
-            <div className="settings-row-label">Ken Burns 效果</div>
-            <div className="settings-row-sublabel">壁纸缓慢平移缩放，让静态图片有呼吸感</div>
-          </div>
-          <div className="settings-row-right">
-            <label className="macos-toggle">
-              <input
-                type="checkbox"
-                checked={config.kenBurns !== false}
-                onChange={(e) => setConfig('kenBurns', e.target.checked)}
-              />
-              <span className="macos-toggle-track" />
-              <span className="macos-toggle-thumb" />
-            </label>
-          </div>
-        </div>
-
-        {config.kenBurns !== false && (
-          <div className="settings-row">
-            <div className="settings-row-label">动画幅度</div>
-            <div className="settings-row-right">
-              <div className="macos-slider-container">
-                <ConfigSlider
-                  min={10}
-                  max={100}
-                  value={config.kenBurnsSpeed ?? 40}
-                  onChange={(next) => setConfig('kenBurnsSpeed', next)}
-                />
-                <span className="macos-slider-value">{config.kenBurnsSpeed ?? 40}</span>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
     </>
   );
 }

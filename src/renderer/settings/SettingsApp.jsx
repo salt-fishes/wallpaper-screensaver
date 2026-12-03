@@ -10,6 +10,9 @@ import GeneralSettings from './GeneralSettings';
 import WelcomeDialog from './WelcomeDialog';
 import PreviewBox from './PreviewBox';
 import { useConfig } from '../hooks/useConfig';
+import { getTheme, normalizeThemeId } from '../data/clockThemes';
+
+const GPU_LABELS = { 1: 'GPU 0', 2: 'GPU 低', 3: 'GPU 高' };
 
 const panels = [
   { id: 'wallpaper', label: '壁纸源', icon: '📁' },
@@ -32,6 +35,8 @@ export default function SettingsApp() {
   }, []);
 
   if (!config) return null;
+
+  const currentTheme = getTheme(normalizeThemeId(config.clockPreset));
 
   const noWallpaperSource =
     !config.wallpaperPath &&
@@ -98,8 +103,25 @@ export default function SettingsApp() {
             </div>
           </div>
           <div className="settings-preview">
-            <div className="settings-preview-label">预览</div>
-            <PreviewBox />
+            <div className="settings-preview-stage">
+              <PreviewBox />
+            </div>
+            <div className="settings-preview-meta">
+              <div className="settings-preview-eyebrow">实时预览</div>
+              <div className="settings-preview-name">{currentTheme.name}</div>
+              <div className="settings-preview-desc">{currentTheme.desc}</div>
+              <div className="settings-preview-tags">
+                <span className="settings-preview-gpu">{GPU_LABELS[currentTheme.tier]}</span>
+                <span className="settings-preview-tip">拖拽时钟调整位置</span>
+              </div>
+              <button
+                className="macos-btn macos-btn-primary settings-preview-fullscreen"
+                onClick={() => window.electronAPI?.startPreview?.()}
+              >
+                全屏预览
+              </button>
+              <p className="settings-preview-hint">移动鼠标或按任意键退出</p>
+            </div>
           </div>
         </div>
       </div>

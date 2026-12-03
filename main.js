@@ -205,12 +205,20 @@ class WindowManager {
       return;
     }
 
+    // 920×760 是设计尺寸；小屏 / 高 DPI 时按工作区收缩，避免窗口超出屏幕。
+    const workArea = screen.getPrimaryDisplay().workAreaSize;
+    const width = Math.min(920, Math.max(720, workArea.width - 40));
+    const height = Math.min(760, Math.max(540, workArea.height - 40));
+
     this.settingsWindow = new BrowserWindow({
-      width: 800,
-      height: 600,
+      width,
+      height,
+      minWidth: 720,
+      minHeight: 540,
       title: '壁纸屏保设置',
       frame: false,
       titleBarStyle: 'hidden',
+      backgroundColor: '#f5f5f7',
       webPreferences: {
         preload: path.join(__dirname, 'preload.js'),
         contextIsolation: true,
@@ -374,6 +382,12 @@ function registerConfigHandlers() {
     const primaryDisplay = screen.getPrimaryDisplay();
     const { width, height } = primaryDisplay.size;
     return { width, height, ratio: width / height };
+  });
+
+  // 从设置页直接预览全屏屏保。
+  ipcMain.handle('preview:start', () => {
+    windowManager.showScreensaver();
+    return true;
   });
 
   ipcMain.handle('config:set', (event, key, value) => setConfig(key, value));

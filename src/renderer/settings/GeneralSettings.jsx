@@ -2,6 +2,19 @@ import { useState, useEffect } from 'react';
 
 const CHANGELOG = [
   {
+    version: '4.0.0',
+    items: [
+      { type: 'feature', text: '8 个精品主题 — 新增「活字」与「日落」，移除终端/描边/粗野/极光/霓虹/液态' },
+      { type: 'feature', text: '时钟设置改为 4 段标签页：主题 / 排版 / 颜色与背景 / 位置与动效，窗口扩大到 920×760' },
+      { type: 'feature', text: '主题卡片使用真实字体与 CSS 渲染，不再是一组抽象小方块' },
+      { type: 'feature', text: '性能模式与全屏预览 — 低端 GPU 可关闭毛玻璃/柔光/Ken Burns，一键进入真实屏保' },
+      { type: 'improve', text: '切换主题只更换皮肤，保留用户调好的字号、对齐和位置；需要时再点「应用推荐布局」' },
+      { type: 'improve', text: 'Ken Burns 重写 — 安全平移保证不露黑边，去掉来回摆动，换图缩放差更小' },
+      { type: 'improve', text: '排版支持致密体；主题字重、字距、分隔线、暖色强度等微调归入对应标签页' },
+      { type: 'breaking', text: '已移除的旧主题不再做别名映射，统一回退到「磨砂」；旧主题专属配置键会在启动时清理' },
+    ],
+  },
+  {
     version: '3.1.5',
     items: [
       { type: 'fix', text: '修复打包后全屏检测脚本无法执行、最大化窗口被误判为全屏的问题' },
@@ -174,7 +187,7 @@ export default function GeneralSettings({ config, setConfig }) {
                 {release.items.map((item, i) => (
                   <div key={i} className={`changelog-item changelog-item-${item.type}`}>
                     <span className="changelog-badge">
-                      {item.type === 'feature' ? '新功能' : item.type === 'fix' ? '修复' : '改进'}
+                      {item.type === 'feature' ? '新功能' : item.type === 'fix' ? '修复' : item.type === 'breaking' ? '变更' : '改进'}
                     </span>
                     <span className="changelog-text">{item.text}</span>
                   </div>

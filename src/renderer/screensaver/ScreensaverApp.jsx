@@ -63,7 +63,7 @@ export default function ScreensaverApp() {
         const first = shuffled[0];
         if (first?.type === 'image') {
           setFrontSrc(first.src);
-          setFrontKB(genKenBurns(configRef.current?.kenBurnsSpeed, configRef.current?.switchInterval));
+          setFrontKB(genKenBurns(configRef.current?.kenBurnsSpeed, configRef.current?.switchInterval, configRef.current?.imageFit));
         }
       } catch {
         // 扫描失败时保持黑屏，用户移动鼠标即可退出。
@@ -133,7 +133,7 @@ export default function ScreensaverApp() {
     }
 
     if (nextFile?.type === 'image') {
-      const kb = genKenBurns(cfg.kenBurnsSpeed, cfg.switchInterval);
+      const kb = genKenBurns(cfg.kenBurnsSpeed, cfg.switchInterval, cfg.imageFit);
       if (sf) {
         setBackSrc(nextFile.src);
         setBackKB(kb);

@@ -37,15 +37,20 @@
 
 /* ========== Ken Burns 效果 ========== */
 .wallpaper-photo.ken-burns {
+  transform-origin: 50% 50%;
+}
+
+/* 只为可见层申请合成层，隐藏层已暂停且不保留 will-change */
+.wallpaper-img.visible .wallpaper-photo.ken-burns {
   will-change: transform;
 }
 
 @keyframes kenBurns {
   0% {
-    transform: scale(var(--kb-sx, 1.08)) translate(var(--kb-tx, 0%), var(--kb-ty, 0%));
+    transform: translate3d(var(--kb-tx, 0%), var(--kb-ty, 0%), 0) scale(var(--kb-sx, 1.02));
   }
   100% {
-    transform: scale(var(--kb-ex, 1.15)) translate(var(--kb-ttx, -3%), var(--kb-tty, -3%));
+    transform: translate3d(var(--kb-ttx, 0%), var(--kb-tty, 0%), 0) scale(var(--kb-ex, 1.1));
   }
 }
 
@@ -283,47 +288,32 @@
   text-shadow: 0 1px 6px rgba(0,0,0,0.3);
 }
 
-/* 终端：等宽，边框窗口 */
-.clock-container.clock-theme-mono {
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border: calc(var(--t-border, 1) * 1px) solid var(--t-accent, #00FF66);
-  border-radius: 4px;
-  box-shadow: 0 0 20px rgba(0,0,0,0.5), inset 0 0 15px rgba(0,255,102,0.05);
-  padding: 24px 36px;
-  font-family: 'SF Mono', 'Cascadia Code', 'Consolas', 'Courier New', monospace;
-}
-.clock-container.clock-theme-mono .clock-time,
-.clock-container.clock-theme-mono .clock-date {
-  color: var(--t-accent, #00FF66);
-  font-family: 'SF Mono', 'Cascadia Code', 'Consolas', 'Courier New', monospace;
-  text-shadow: 0 0 8px var(--t-accent, #00FF66);
-}
-.clock-container.clock-theme-mono .clock-date {
-  font-size: 22px;
-  letter-spacing: 0.15em;
-}
-
-/* 描边：镂空文字 */
-.clock-container.clock-theme-outline {
+/* 活字：无背景纯排版，细字重 + 宽字距日期 */
+.clock-container.clock-theme-type {
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   border: none;
   box-shadow: none;
-  padding: 20px 40px;
+  padding: 20px 44px;
 }
-.clock-container.clock-theme-outline .clock-time {
-  color: transparent !important;
-  -webkit-text-stroke: var(--t-stroke-w, 2px) var(--text-color, #fff);
-  font-weight: 900;
-  text-shadow: 0 0 calc(var(--t-glow, 1) * 30px) rgba(255,255,255, calc(var(--t-glow, 1) * 0.15));
+.clock-container.clock-theme-type .clock-time {
+  font-weight: var(--t-weight, 300);
+  letter-spacing: var(--t-tracking, -2px);
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35), 0 1px 4px rgba(0, 0, 0, 0.3);
 }
-.clock-container.clock-theme-outline .clock-date {
-  color: transparent !important;
-  -webkit-text-stroke: 1px var(--text-color, rgba(255,255,255,0.6));
-  font-size: 22px;
+.clock-container.clock-theme-type .clock-date {
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  opacity: 0.62;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: calc(var(--t-rule, 1) * 1px) solid currentColor;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.3);
 }
 
 /* 海报：超大致密字 */
@@ -382,25 +372,6 @@
   text-shadow: none;
 }
 
-/* 粗野：混凝土实底，硬边 */
-.clock-container.clock-theme-brutalist {
-  background: #B8B8B8;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border: var(--t-border-w, 3px) solid var(--t-border-c, #333);
-  border-radius: 0;
-  box-shadow: 0 4px 0 rgba(0,0,0,0.3);
-  padding: 20px 36px;
-}
-.clock-container.clock-theme-brutalist .clock-time {
-  font-weight: 800;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
-}
-.clock-container.clock-theme-brutalist .clock-date {
-  font-weight: 700;
-  text-shadow: 0 1px 3px rgba(0,0,0,0.3);
-}
-
 /* 水墨：半透明底，书法衬线 */
 .clock-container.clock-theme-ink {
   background: rgba(20, 20, 30, calc(var(--t-bg-opacity, 50) / 100));
@@ -436,67 +407,31 @@
   box-shadow: 0 8px 32px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
 }
 
-/* 极光：流动渐变 */
-.clock-container.clock-theme-aurora {
-  background: linear-gradient(135deg, rgba(0,255,136,0.12), rgba(136,0,255,0.1), rgba(0,200,255,0.08));
-  background-size: 300% 300%;
-  backdrop-filter: blur(var(--glass-blur, 30px)) saturate(1.6);
-  -webkit-backdrop-filter: blur(var(--glass-blur, 30px)) saturate(1.6);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.12);
-  animation: auroraShift var(--t-speed, 20s) ease infinite;
+/* 日落：暖色渐变面板 + 柔光 */
+.clock-container.clock-theme-solar {
+  background:
+    radial-gradient(120% 140% at 82% 16%,
+      rgba(255, 198, 132, calc(var(--t-glow, 50) * 0.0055)),
+      rgba(255, 198, 132, 0) 62%),
+    linear-gradient(135deg,
+      rgba(255, 150, 96, calc(0.14 + var(--t-warmth, 60) * 0.0034)),
+      rgba(158, 76, 108, calc(0.18 + var(--t-warmth, 60) * 0.0018)) 55%,
+      rgba(64, 30, 66, 0.42));
+  backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.35);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.35);
+  border: 1px solid rgba(255, 214, 172, 0.22);
+  box-shadow:
+    0 18px 60px rgba(30, 8, 20, 0.35),
+    0 0 calc(var(--t-glow, 50) * 0.9px) rgba(255, 168, 110, calc(var(--t-glow, 50) * 0.0045)),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
-@keyframes auroraShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+.clock-container.clock-theme-solar .clock-time {
+  text-shadow: 0 2px 26px rgba(255, 168, 110, 0.32), 0 1px 3px rgba(0, 0, 0, 0.35);
 }
-
-/* 霓虹：赛博朋克发光 */
-.clock-container.clock-theme-neon {
-  background: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(calc(var(--glass-blur, 14px) * 0.5));
-  -webkit-backdrop-filter: blur(calc(var(--glass-blur, 14px) * 0.5));
-  border: 1px solid var(--t-glow-c, #00FFFF);
-  box-shadow: 0 0 20px var(--t-glow-c, #00FFFF), inset 0 0 15px rgba(0,255,255,0.05);
-  border-radius: 20px;
-}
-.clock-container.clock-theme-neon .clock-time {
-  color: var(--t-glow-c, #00FFFF) !important;
-  text-shadow:
-    0 0 5px var(--t-glow-c, #00FFFF),
-    0 0 10px var(--t-glow-c, #00FFFF),
-    0 0 calc(20px * var(--t-glow-i, 3)) var(--t-glow-c, #00FFFF),
-    0 0 calc(40px * var(--t-glow-i, 3)) var(--t-glow-c, #00FFFF);
-}
-.clock-container.clock-theme-neon .clock-date {
-  color: var(--t-glow-c, #00FFFF) !important;
-  text-shadow:
-    0 0 5px var(--t-glow-c, #00FFFF),
-    0 0 calc(15px * var(--t-glow-i, 3)) var(--t-glow-c, #00FFFF);
-}
-
-/* 液态：水银镜面光泽 */
-.clock-container.clock-theme-liquid {
-  background: linear-gradient(135deg, var(--glass-bg-1, rgba(255,255,255,0.12)), var(--glass-bg-2, rgba(255,255,255,0.04)) 40%, var(--glass-bg-3, rgba(255,255,255,0.1)) 60%, var(--glass-bg-4, rgba(255,255,255,0.02)));
-  backdrop-filter: blur(var(--glass-blur, 40px)) saturate(1.8) brightness(1.1);
-  -webkit-backdrop-filter: blur(var(--glass-blur, 40px)) saturate(1.8) brightness(1.1);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.25), inset 0 -1px 0 rgba(255,255,255,0.05), 0 0 0 1px rgba(255,255,255,0.05);
-  overflow: hidden;
-}
-.clock-container.clock-theme-liquid::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 50%;
-  background: linear-gradient(180deg, rgba(255,255,255,calc(var(--t-sheen, 60) / 1000)) 0%, transparent 100%);
-  border-radius: inherit;
-  pointer-events: none;
-}
-.clock-container.clock-theme-liquid .clock-time,
-.clock-container.clock-theme-liquid .clock-date {
-  text-shadow: 0 0 20px rgba(255,255,255,0.2), 0 2px 4px rgba(0,0,0,0.3);
+.clock-container.clock-theme-solar .clock-date {
+  letter-spacing: 0.22em;
+  opacity: 0.72;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.25);
 }
 
 /* ========== Clock Text (base) ========== */
@@ -643,4 +578,54 @@
 
 .clock-align-right .clock-countdown-item {
   justify-content: flex-end;
+}
+
+/* ========== 性能模式 ========== */
+.clock-container.performance-mode {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation: none !important;
+  box-shadow: none !important;
+}
+
+.clock-container.performance-mode.clock-theme-frosted {
+  background: rgba(22, 26, 34, 0.62);
+}
+
+.clock-container.performance-mode.clock-theme-solar {
+  background: linear-gradient(135deg, rgba(140, 70, 52, 0.82), rgba(74, 36, 72, 0.84));
+  border-color: rgba(255, 214, 172, 0.18);
+}
+
+.clock-container.performance-mode .clock-time,
+.clock-container.performance-mode .clock-date {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* ========== 无障碍：减少动态 ========== */
+@media (prefers-reduced-motion: reduce) {
+  .wallpaper-photo.ken-burns {
+    animation: none !important;
+  }
+
+  .wallpaper-img {
+    transition: none !important;
+  }
+
+  .transition-zoom .wallpaper-img.visible,
+  .transition-zoom .wallpaper-img.hidden,
+  .transition-slide .wallpaper-img.visible,
+  .transition-slide .wallpaper-img.hidden,
+  .transition-blur .wallpaper-img.visible,
+  .transition-blur .wallpaper-img.hidden {
+    animation: none !important;
+  }
+
+  .clock-container {
+    transition: none !important;
+  }
+
+  .clock-countdown-item.today {
+    animation: none !important;
+  }
 }

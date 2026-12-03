@@ -82,7 +82,8 @@ export default function PreviewBox() {
           setFrontKB(
             genKenBurns(
               configRef.current?.kenBurnsSpeed,
-              Math.min(configRef.current?.switchInterval || 30, PREVIEW_MAX_INTERVAL_SECONDS)
+              Math.min(configRef.current?.switchInterval || 30, PREVIEW_MAX_INTERVAL_SECONDS),
+              configRef.current?.imageFit
             )
           );
         } else {
@@ -135,7 +136,8 @@ export default function PreviewBox() {
     if (nextFile?.type === 'image') {
       const kb = genKenBurns(
         configRef.current?.kenBurnsSpeed,
-        Math.min(configRef.current?.switchInterval || 30, PREVIEW_MAX_INTERVAL_SECONDS)
+        Math.min(configRef.current?.switchInterval || 30, PREVIEW_MAX_INTERVAL_SECONDS),
+        configRef.current?.imageFit
       );
       if (sf) {
         setBackSrc(nextFile.src);

@@ -77,12 +77,12 @@ export default function ScreensaverView({
       : config?.imageFit === 'stretch'
         ? 'fit-stretch'
         : '';
-  const kenBurnsEnabled = config?.kenBurns !== false;
+  const kenBurnsEnabled = config?.kenBurns !== false && !config?.performanceMode;
 
   const kbStyle = (kb, paused = false) => {
     if (!kenBurnsEnabled || !kb) return {};
     return {
-      animation: `kenBurns ${kb.duration}s ease-in-out alternate infinite`,
+      animation: `kenBurns ${kb.duration}s ease-in-out forwards`,
       animationPlayState: paused ? 'paused' : 'running',
       '--kb-sx': kb.sx,
       '--kb-sy': kb.sy,
@@ -157,7 +157,7 @@ export default function ScreensaverView({
 
       <div className="clock-layer">
         <div
-          className={`clock-container ${dragging ? 'dragging' : ''} ${themeClass} ${alignClass}`}
+          className={`clock-container ${dragging ? 'dragging' : ''} ${config?.performanceMode ? 'performance-mode' : ''} ${themeClass} ${alignClass}`}
           style={finalContainerStyle}
           onMouseDown={onClockMouseDown}
         >

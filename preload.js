@@ -40,4 +40,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   // 获取屏幕尺寸
   getScreenSize: () => ipcRenderer.invoke('screen:getSize'),
+
+  // 全屏预览屏保
+  startPreview: () => ipcRenderer.invoke('preview:start'),
 });

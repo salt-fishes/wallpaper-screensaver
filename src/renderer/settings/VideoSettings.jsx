@@ -13,10 +13,6 @@ export default function VideoSettings({ config, setConfig }) {
     setConfig('switchInterval', value);
   };
 
-  const handleTransitionChange = (value) => {
-    setConfig('transitionEffect', value);
-  };
-
   const handleImageFitChange = (value) => {
     setConfig('imageFit', value);
   };
@@ -91,43 +87,8 @@ export default function VideoSettings({ config, setConfig }) {
       <div className="settings-card">
         <div className="settings-row">
           <div>
-            <div className="settings-row-label">过渡动画</div>
-            <div className="settings-row-sublabel">图片切换时的动画效果</div>
-          </div>
-          <div className="settings-row-right">
-            <div className="macos-segmented macos-segmented-4">
-              <button
-                className={`macos-segmented-btn ${(!config.transitionEffect || config.transitionEffect === 'fade') ? 'active' : ''}`}
-                onClick={() => handleTransitionChange('fade')}
-              >
-                淡入淡出
-              </button>
-              <button
-                className={`macos-segmented-btn ${config.transitionEffect === 'zoom' ? 'active' : ''}`}
-                onClick={() => handleTransitionChange('zoom')}
-              >
-                缩放
-              </button>
-              <button
-                className={`macos-segmented-btn ${config.transitionEffect === 'slide' ? 'active' : ''}`}
-                onClick={() => handleTransitionChange('slide')}
-              >
-                滑动
-              </button>
-              <button
-                className={`macos-segmented-btn ${config.transitionEffect === 'blur' ? 'active' : ''}`}
-                onClick={() => handleTransitionChange('blur')}
-              >
-                模糊
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="settings-row">
-          <div>
             <div className="settings-row-label">缩放模式</div>
-            <div className="settings-row-sublabel">图片在屏幕中的显示方式</div>
+            <div className="settings-row-sublabel">图片在屏幕中的显示方式；转场动画在「时钟样式 → 位置与动效」中设置</div>
           </div>
           <div className="settings-row-right">
             <div className="macos-segmented macos-segmented-3">

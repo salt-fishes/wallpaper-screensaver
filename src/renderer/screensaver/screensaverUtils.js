@@ -73,27 +73,55 @@ export function getLunarInfo(date) {
 }
 
 // 生成随机 Ken Burns 动画参数
-// speed: 10-100，数值越大运动幅度越明显
-export function genKenBurns(speed, switchIntervalSec) {
-  const s = Number(speed) || 40;
+// speed: 10-100，映射为 2%-12% 的缩放幅度
+// imageFit: cover 时才会平移；contain/stretch 降级为纯缩放，避免露出黑边
+//
+// 安全性：CSS 使用 translate3d(...) scale(...)，平移不会被缩放放大。
+// 平移上限由动画过程中的最小缩放（startScale）计算，保证任何方向都不露边。
+export function genKenBurns(speed, switchIntervalSec, imageFit = 'cover') {
+  const s = Math.min(100, Math.max(10, Number(speed) || 45));
   const interval = Math.max(1, Number(switchIntervalSec) || 30);
-  // 动画周期略小于切换间隔，确保每张图能看到完整动画往返。
-  const cycle = Math.max(4, interval * 0.9);
-  const minScale = 1.0 + s * 0.001; // 1.01 ~ 1.10
-  const maxScale = 1.0 + s * 0.0025; // 1.025 ~ 1.25
-  const translate = s * 0.06; // 0.6% ~ 6%
-  const t = translate.toFixed(1) + '%';
 
-  const directions = [
-    { sx: minScale, sy: minScale, ex: maxScale, ey: maxScale, tx: '0%', ty: '0%', ttx: `-${t}`, tty: `-${t}` },
-    { sx: maxScale, sy: maxScale, ex: minScale, ey: minScale, tx: `-${t}`, ty: `-${t}`, ttx: '0%', tty: '0%' },
-    { sx: minScale * 1.02, sy: minScale * 1.02, ex: maxScale * 1.02, ey: maxScale * 1.02, tx: `-${t}`, ty: t, ttx: `-${translate * 2}%`, tty: '0%' },
-    { sx: maxScale, sy: maxScale * 0.98, ex: minScale, ey: minScale * 1.02, tx: t, ty: `-${t}`, ttx: '0%', tty: '0%' },
-    { sx: minScale * 1.03, sy: minScale, ex: maxScale * 1.03, ey: maxScale, tx: t, ty: t, ttx: '0%', tty: `-${translate * 2}%` },
-    { sx: maxScale * 0.98, sy: maxScale, ex: minScale * 1.02, ey: minScale, tx: `-${t}`, ty: `-${t}`, ttx: t, tty: t },
-  ];
-  const d = directions[Math.floor(Math.random() * directions.length)];
-  return { ...d, duration: cycle };
+  // 2% ~ 12%，默认克制
+  const amplitude = 0.02 + ((s - 10) / 90) * 0.10;
+  const startScale = 1 + amplitude * 0.35;
+  const endScale = 1 + amplitude;
+
+  // 动画在切换前 1 秒结束，forwards 保持最终状态，避免回弹。
+  const duration = Math.max(4, interval - 1);
+
+  // 只有 cover 才平移；平移随缩放一起增长，任何时刻都留在安全边距内。
+  const canPan = !imageFit || imageFit === 'cover';
+  const startLimit = ((startScale - 1) / 2) * 100;
+  const endLimit = ((endScale - 1) / 2) * 100;
+  const reach = 0.75;
+  const startPan = canPan ? startLimit * reach : 0;
+  const endPan = canPan ? endLimit * reach : 0;
+
+  // 8 个方向，起点在一侧、终点在另一侧，形成缓慢推移。
+  const direction = Math.floor(Math.random() * 8);
+  const angle = (direction * Math.PI) / 4;
+  const dx = Math.cos(angle);
+  const dy = Math.sin(angle);
+
+  const tx = -dx * startPan;
+  const ty = -dy * startPan;
+  const ttx = dx * endPan;
+  const tty = dy * endPan;
+
+  return {
+    sx: startScale,
+    sy: startScale,
+    ex: endScale,
+    ey: endScale,
+    tx: `${tx.toFixed(3)}%`,
+    ty: `${ty.toFixed(3)}%`,
+    ttx: `${ttx.toFixed(3)}%`,
+    tty: `${tty.toFixed(3)}%`,
+    duration,
+    amplitude,
+    safePan: endPan,
+  };
 }
 
 // 分析图片在时钟区域的亮度

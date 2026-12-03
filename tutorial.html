@@ -8,15 +8,12 @@
   <style>
     :root {
       --bg: #ffffff;
-      --bg-elevated: #ffffff;
       --bg-secondary: #f5f5f7;
-      --bg-tertiary: #fafafa;
       --text-primary: #1d1d1f;
       --text-secondary: #6e6e73;
       --text-tertiary: #86868b;
-      --separator: rgba(0,0,0,0.08);
+      --separator: rgba(0, 0, 0, 0.08);
       --accent: #0071e3;
-      --accent-hover: #0077ed;
       --green: #34c759;
       --orange: #ff9500;
       --red: #ff3b30;
@@ -24,11 +21,13 @@
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
-      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
-      --shadow-md: 0 2px 8px rgba(0,0,0,0.06);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.06);
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', 'Microsoft YaHei', sans-serif;
@@ -44,7 +43,7 @@
       position: relative;
       overflow: hidden;
       background: #000;
-      padding: 80px 40px 64px;
+      padding: 72px 40px 58px;
       text-align: center;
     }
     .hero::before {
@@ -52,43 +51,49 @@
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(ellipse 80% 60% at 25% 80%, rgba(0,113,227,0.25) 0%, transparent 60%),
-        radial-gradient(ellipse 60% 50% at 75% 20%, rgba(175,82,222,0.2) 0%, transparent 60%),
-        radial-gradient(ellipse 90% 70% at 50% 50%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.6) 100%);
+        radial-gradient(ellipse 80% 60% at 22% 82%, rgba(255, 150, 96, 0.3) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 78% 18%, rgba(158, 76, 108, 0.28) 0%, transparent 60%),
+        radial-gradient(ellipse 90% 70% at 50% 50%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.65) 100%);
     }
     .hero-content {
       position: relative;
       z-index: 1;
     }
     .hero h1 {
-      font-size: 40px;
+      font-size: 38px;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: #fff;
       margin-bottom: 10px;
     }
     .hero p {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 400;
-      color: rgba(255,255,255,0.7);
-      max-width: 420px;
+      color: rgba(255, 255, 255, 0.72);
+      max-width: 440px;
       margin: 0 auto;
       letter-spacing: -0.01em;
+    }
+    .hero-badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
     }
     .hero .version-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      margin-top: 20px;
-      padding: 6px 16px;
-      background: rgba(255,255,255,0.1);
+      padding: 6px 15px;
+      background: rgba(255, 255, 255, 0.1);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255,255,255,0.12);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 980px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 500;
-      color: rgba(255,255,255,0.8);
+      color: rgba(255, 255, 255, 0.82);
     }
     .hero .version-badge::before {
       content: '';
@@ -97,26 +102,55 @@
       background: var(--green);
     }
 
+    /* ── Sticky nav ── */
+    .toc {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      padding: 9px 16px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--separator);
+    }
+    .toc a {
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .toc a:hover {
+      background: rgba(0, 0, 0, 0.05);
+      color: var(--text-primary);
+    }
+
     /* ── Container ── */
     .container {
       max-width: 740px;
       margin: 0 auto;
-      padding: 32px 20px 64px;
+      padding: 28px 20px 64px;
     }
 
     /* ── Section ── */
     .section {
-      background: var(--bg-elevated);
+      background: #fff;
       border-radius: var(--radius-lg);
       padding: 28px;
       margin-bottom: 16px;
       border: 1px solid var(--separator);
+      scroll-margin-top: 64px;
     }
     .section-header {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .section-icon {
       width: 34px;
@@ -133,12 +167,17 @@
       font-weight: 600;
       letter-spacing: -0.01em;
     }
+    .section-intro {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin: -6px 0 16px;
+    }
 
     /* ── Steps ── */
     .step {
       display: flex;
       gap: 16px;
-      padding: 14px 16px;
+      padding: 13px 16px;
       margin-bottom: 4px;
       border-radius: var(--radius-md);
       transition: background 0.15s;
@@ -161,12 +200,12 @@
     }
     .step-body { flex: 1; }
     .step-body strong {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 600;
       color: var(--text-primary);
     }
     .step-body p {
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--text-secondary);
       margin-top: 2px;
     }
@@ -178,22 +217,115 @@
       align-items: flex-start;
       margin-top: 16px;
       padding: 12px 16px;
-      background: rgba(0,113,227,0.06);
+      background: rgba(0, 113, 227, 0.06);
       border-radius: var(--radius-md);
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--accent);
-      line-height: 1.5;
+      line-height: 1.55;
     }
     .tip::before {
       content: '';
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       flex-shrink: 0;
       margin-top: 1px;
       background: var(--accent);
       mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z' clip-rule='evenodd'/%3E%3C/svg%3E") center/contain no-repeat;
       -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z' clip-rule='evenodd'/%3E%3C/svg%3E") center/contain no-repeat;
     }
+
+    /* ── Theme gallery ── */
+    .tier-block { margin-bottom: 18px; }
+    .tier-block:last-child { margin-bottom: 0; }
+    .tier-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .tier-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .tier-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+    }
+    .tier-hint {
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+      margin-left: auto;
+    }
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .theme-item {
+      padding: 0;
+      border-radius: var(--radius-md);
+      background: var(--bg-secondary);
+      text-align: center;
+      overflow: hidden;
+      transition: transform 0.15s, box-shadow 0.15s;
+      cursor: default;
+    }
+    .theme-item:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .theme-preview {
+      position: relative;
+      width: 100%;
+      height: 66px;
+      overflow: hidden;
+    }
+    .theme-preview .mini-clock {
+      position: absolute;
+      font-size: 11px;
+      line-height: 1;
+    }
+    .theme-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      padding-top: 7px;
+    }
+    .theme-desc {
+      font-size: 10.5px;
+      color: var(--text-tertiary);
+      padding: 1px 6px 9px;
+    }
+
+    /* Theme previews */
+    .theme-preview-swiss { background: linear-gradient(135deg, #3a3f46, #1b1e24); }
+    .theme-preview-swiss .mini-clock { top: 9px; left: 9px; color: #fff; font-weight: 200; font-size: 12px; border-bottom: 1px solid rgba(255,255,255,0.55); padding-bottom: 4px; }
+
+    .theme-preview-poster { background: linear-gradient(135deg, #3a2413, #241009); }
+    .theme-preview-poster .mini-clock { top: 50%; left: 50%; transform: translate(-50%, -50%); color: #fff; font-size: 24px; font-weight: 900; letter-spacing: -1.5px; }
+
+    .theme-preview-type { background: linear-gradient(135deg, #2c3138, #15181d); }
+    .theme-preview-type .mini-clock { top: 50%; left: 50%; transform: translate(-50%, -50%); color: #F4F1EA; font-size: 17px; font-weight: 200; letter-spacing: -1px; }
+    .theme-preview-type .mini-clock::after { content: ''; display: block; width: 100%; height: 1px; margin-top: 5px; background: rgba(244,241,234,0.5); }
+
+    .theme-preview-noir { background: linear-gradient(180deg, #1a1a1a 40%, #070707); }
+    .theme-preview-noir .mini-clock { bottom: 8px; left: 8px; color: #F0EDE5; font-family: Georgia, serif; font-size: 11px; background: rgba(0,0,0,0.72); border: 1px solid rgba(255,255,255,0.1); border-radius: 2px; padding: 4px 7px; }
+
+    .theme-preview-paper { background: linear-gradient(135deg, #5a4a33, #2e2417); }
+    .theme-preview-paper .mini-clock { bottom: 8px; left: 8px; color: #3A2A1A; font-family: Georgia, serif; font-size: 11px; background: #F5E6C8; border-radius: 3px; padding: 4px 7px; }
+
+    .theme-preview-ink { background: linear-gradient(135deg, #262b36, #141821); }
+    .theme-preview-ink .mini-clock { top: 50%; left: 50%; transform: translate(-50%, -50%); color: #F5F0E8; font-family: Georgia, serif; font-style: italic; font-size: 11px; background: rgba(20,20,30,0.55); border: 1px solid rgba(255,255,255,0.08); border-radius: 5px; padding: 5px 10px; }
+
+    .theme-preview-frosted { background: linear-gradient(135deg, #1d2b3a, #0f1f2e); }
+    .theme-preview-frosted .mini-clock { top: 50%; left: 50%; transform: translate(-50%, -50%); color: #FAFAF8; font-size: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18); border-radius: 7px; padding: 5px 11px; }
+
+    .theme-preview-solar { background: linear-gradient(135deg, #4a2430, #6b3a28); }
+    .theme-preview-solar .mini-clock { bottom: 8px; right: 8px; color: #FFF4E6; font-family: Georgia, serif; font-size: 11px; background: linear-gradient(135deg, rgba(255,150,96,0.5), rgba(158,76,108,0.45)); border: 1px solid rgba(255,214,172,0.28); border-radius: 6px; padding: 4px 8px; box-shadow: 0 0 10px rgba(255,168,110,0.3); }
 
     /* ── Feature Grid ── */
     .feature-grid {
@@ -202,7 +334,7 @@
       gap: 10px;
     }
     .feature-card {
-      padding: 16px;
+      padding: 15px 16px;
       border-radius: var(--radius-md);
       background: var(--bg-secondary);
       transition: transform 0.15s, box-shadow 0.15s;
@@ -212,148 +344,25 @@
       box-shadow: var(--shadow-md);
     }
     .feature-card h3 {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       margin-bottom: 3px;
       color: var(--text-primary);
     }
     .feature-card p {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-secondary);
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
-    /* ── Theme Showcase ── */
-    .tier-section { margin-bottom: 20px; }
-    .tier-section:last-child { margin-bottom: 0; }
-    .tier-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .tier-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-    .tier-label {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      letter-spacing: 0.01em;
-    }
-    .tier-hint {
-      font-size: 12px;
-      color: var(--text-tertiary);
-      margin-left: auto;
-    }
-    .theme-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-    .theme-item {
-      padding: 14px 8px 12px;
-      border-radius: var(--radius-md);
-      background: var(--bg-secondary);
-      text-align: center;
-      transition: transform 0.15s, box-shadow 0.15s;
-      cursor: default;
-    }
-    .theme-item:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-md);
-    }
-    .theme-preview {
-      width: 48px;
-      height: 32px;
-      margin: 0 auto 8px;
-      border-radius: 6px;
-      position: relative;
-      overflow: hidden;
-    }
-    .theme-preview .mini-clock {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .theme-name {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-    .theme-desc {
-      font-size: 11px;
-      color: var(--text-tertiary);
-      margin-top: 1px;
-    }
-
-    /* Theme preview backgrounds */
-    .theme-preview-swiss { background: linear-gradient(135deg, #1e1e1e, #2a2a2a); }
-    .theme-preview-swiss .mini-clock { color: #fff; font-size: 11px; font-weight: 200; letter-spacing: -0.5px; }
-
-    .theme-preview-mono { background: #0a0a0a; border: 1px solid #00FF66; }
-    .theme-preview-mono .mini-clock { color: #00FF66; font-size: 10px; font-family: monospace; }
-
-    .theme-preview-outline { background: linear-gradient(135deg, #1a1a2e, #16213e); }
-    .theme-preview-outline .mini-clock { color: transparent; -webkit-text-stroke: 1px #fff; font-size: 12px; font-weight: 900; }
-
-    .theme-preview-poster { background: linear-gradient(135deg, #2a1a0a, #1a0a0a); }
-    .theme-preview-poster .mini-clock { color: #fff; font-size: 14px; font-weight: 900; letter-spacing: -1px; }
-
-    .theme-preview-noir { background: linear-gradient(180deg, #0a0a0a 60%, #000 100%); }
-    .theme-preview-noir .mini-clock { color: #F0EDE5; font-size: 11px; font-weight: 400; font-style: italic; }
-
-    .theme-preview-paper { background: #F5E6C8; }
-    .theme-preview-paper .mini-clock { color: #3A2A1A; font-size: 11px; }
-
-    .theme-preview-brutalist { background: #B8B8B8; }
-    .theme-preview-brutalist .mini-clock { color: #1a1a1a; font-size: 12px; font-weight: 800; }
-
-    .theme-preview-ink { background: linear-gradient(135deg, #1a1a2e, #2a1a3e); }
-    .theme-preview-ink .mini-clock { color: #F5F0E8; font-size: 11px; font-style: italic; }
-
-    .theme-preview-frosted { background: linear-gradient(135deg, #1a1a2e, #0f3460); }
-    .theme-preview-frosted .mini-clock {
-      color: #FAFAF8; font-size: 11px;
-      background: rgba(255,255,255,0.1); backdrop-filter: blur(4px);
-      border: 1px solid rgba(255,255,255,0.15); border-radius: 4px;
-      padding: 2px 8px;
-    }
-
-    .theme-preview-aurora { background: linear-gradient(135deg, #0f0c29, #1a3a4e, #24243e); }
-    .theme-preview-aurora .mini-clock {
-      color: #C8FFF0; font-size: 11px;
-      background: linear-gradient(135deg, rgba(0,255,136,0.12), rgba(136,0,255,0.1));
-      border: 1px solid rgba(255,255,255,0.15); border-radius: 4px;
-      padding: 2px 8px;
-    }
-
-    .theme-preview-neon { background: linear-gradient(135deg, #0a0a1a, #1a0a1e); }
-    .theme-preview-neon .mini-clock {
-      color: #00FFFF; font-size: 11px; font-family: monospace;
-      text-shadow: 0 0 6px #00FFFF;
-    }
-
-    .theme-preview-liquid { background: linear-gradient(135deg, #0a1a2e, #0f2a3e); }
-    .theme-preview-liquid .mini-clock {
-      color: #E0F0FF; font-size: 11px;
-      background: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04));
-      border: 1px solid rgba(255,255,255,0.2); border-radius: 4px;
-      padding: 2px 8px;
-    }
-
-    /* ── Settings List ── */
+    /* ── Settings list ── */
     .settings-list { list-style: none; }
     .settings-list li {
-      padding: 12px 0;
+      padding: 11px 0;
       border-bottom: 1px solid var(--separator);
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--text-secondary);
+      line-height: 1.55;
     }
     .settings-list li:last-child { border-bottom: none; padding-bottom: 0; }
     .settings-list li:first-child { padding-top: 0; }
@@ -364,20 +373,21 @@
 
     /* ── FAQ ── */
     .faq-item {
-      padding: 14px 0;
+      padding: 13px 0;
       border-bottom: 1px solid var(--separator);
     }
-    .faq-item:last-child { border-bottom: none; }
+    .faq-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .faq-item:first-child { padding-top: 0; }
     .faq-q {
       font-size: 14px;
       font-weight: 600;
       color: var(--text-primary);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
     .faq-a {
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--text-secondary);
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
     /* ── Changelog ── */
@@ -385,7 +395,7 @@
       display: flex;
       gap: 10px;
       align-items: flex-start;
-      padding: 9px 0;
+      padding: 8px 0;
       border-bottom: 1px solid var(--separator);
     }
     .changelog-item:last-child { border-bottom: none; }
@@ -393,7 +403,7 @@
       display: inline-block;
       padding: 2px 8px;
       border-radius: 6px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
       flex-shrink: 0;
       margin-top: 1px;
@@ -401,340 +411,362 @@
     .tag-new { background: rgba(52,199,89,0.12); color: #248a3d; }
     .tag-improve { background: rgba(0,113,227,0.1); color: var(--accent); }
     .tag-fix { background: rgba(255,149,0,0.12); color: #c77800; }
+    .tag-breaking { background: rgba(255,59,48,0.1); color: var(--red); }
     .changelog-text {
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--text-secondary);
-      line-height: 1.4;
+      line-height: 1.45;
     }
+    .changelog-version {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-tertiary);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin: 14px 0 4px;
+    }
+    .changelog-version:first-child { margin-top: 0; }
 
-    /* ── Footer ── */
+    /* ── Footer & back to top ── */
     .footer {
       text-align: center;
-      padding: 28px 20px;
+      padding: 28px 20px 40px;
       color: var(--text-tertiary);
-      font-size: 13px;
+      font-size: 12.5px;
+    }
+    .to-top {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--separator);
+      box-shadow: var(--shadow-md);
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 16px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+    .to-top:hover {
+      transform: translateY(-2px);
+      color: var(--text-primary);
+    }
+
+    @media (max-width: 640px) {
+      .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .feature-grid { grid-template-columns: 1fr; }
+      .hero { padding: 60px 24px 48px; }
+      .hero h1 { font-size: 30px; }
+      .section { padding: 22px; }
     }
   </style>
 </head>
-<body>
+<body id="top">
 
 <div class="hero">
   <div class="hero-content">
     <h1>欢迎使用壁纸屏保</h1>
     <p>让闲置的屏幕变成一幅会呼吸的画</p>
-    <span class="version-badge">v3.1</span>
+    <div class="hero-badges">
+      <span class="version-badge">v4.0.0</span>
+      <span class="version-badge">8 个精品主题</span>
+      <span class="version-badge">4 段式时钟设置</span>
+    </div>
   </div>
 </div>
 
+<nav class="toc">
+  <a href="#start">快速开始</a>
+  <a href="#themes">主题</a>
+  <a href="#settings">设置</a>
+  <a href="#tips">技巧</a>
+  <a href="#faq">FAQ</a>
+  <a href="#changelog">更新记录</a>
+</nav>
+
 <div class="container">
 
-  <!-- 快速上手 -->
-  <div class="section">
+  <!-- 快速开始 -->
+  <section class="section" id="start">
     <div class="section-header">
       <div class="section-icon" style="background:rgba(52,199,89,0.12);color:var(--green);">🚀</div>
-      <h2 class="section-title">快速上手</h2>
+      <h2 class="section-title">快速开始</h2>
     </div>
     <div class="step">
       <div class="step-num">1</div>
       <div class="step-body">
-        <strong>添加壁纸</strong>
-        <p>双击托盘图标打开设置 → 壁纸源 → 选择壁纸文件夹或单独添加图片/视频</p>
+        <strong>打开设置</strong>
+        <p>双击系统托盘图标，或右键托盘图标 → 设置。首次启动可以直接点「稍后设置」，之后再回来配置。</p>
       </div>
     </div>
     <div class="step">
       <div class="step-num">2</div>
       <div class="step-body">
-        <strong>选择主题</strong>
-        <p>时钟样式 → 选择一个预设主题（12种风格）→ 每种主题都有专属微调项</p>
+        <strong>添加壁纸</strong>
+        <p>「壁纸源」→ 选择壁纸文件夹，或单独添加图片 / 视频。文件夹最多递归 5 层、扫描 5000 个文件。</p>
       </div>
     </div>
     <div class="step">
       <div class="step-num">3</div>
       <div class="step-body">
-        <strong>拖拽定位</strong>
-        <p>在设置页右侧预览区，直接拖拽时钟到想要的位置</p>
+        <strong>选择主题</strong>
+        <p>「时钟样式 → 主题」→ 在 8 个主题中点选。换主题只更新字体、颜色和背景，不会打乱你已经调好的字号、对齐与位置。</p>
       </div>
     </div>
     <div class="step">
       <div class="step-num">4</div>
       <div class="step-body">
-        <strong>开启屏保</strong>
-        <p>设置闲置时间后，电脑闲置将自动进入屏保；也可右键托盘 → 立即预览</p>
+        <strong>设闲置时间并预览</strong>
+        <p>「闲置时间」设置触发时长；点右下角「全屏预览」立即查看真实效果。移动鼠标或按任意键退出。</p>
       </div>
     </div>
-    <div class="tip">屏保中移动鼠标或按任意键即可退出；全屏应用（游戏、全屏视频）时自动跳过</div>
-  </div>
+    <div class="tip">最大化窗口不会阻止屏保；只有真正的全屏应用（游戏、全屏视频）才会自动跳过。多显示器会为每块屏幕单独显示。</div>
+  </section>
 
-  <!-- 12种主题 -->
-  <div class="section">
+  <!-- 主题 -->
+  <section class="section" id="themes">
     <div class="section-header">
       <div class="section-icon" style="background:rgba(0,113,227,0.1);color:var(--accent);">🎨</div>
-      <h2 class="section-title">12种时钟主题</h2>
+      <h2 class="section-title">8 个精品主题</h2>
     </div>
-    <p style="font-size:14px;color:var(--text-secondary);margin-bottom:18px;">每种主题都有独特的排版、字体、边框和背景风格，并附带专属微调项。</p>
+    <p class="section-intro">按 GPU 开销分为三档。主题卡片使用真实字体、颜色与面板渲染，选中即应用皮肤。</p>
 
-    <div class="tier-section">
+    <div class="tier-block">
       <div class="tier-header">
         <div class="tier-dot" style="background:var(--green);"></div>
         <span class="tier-label">极简</span>
-        <span class="tier-hint">零 GPU 开销</span>
+        <span class="tier-hint">无背景，纯排版</span>
       </div>
       <div class="theme-grid">
         <div class="theme-item">
-          <div class="theme-preview theme-preview-swiss"><span class="mini-clock">12:00</span></div>
+          <div class="theme-preview theme-preview-swiss"><span class="mini-clock">21:08</span></div>
           <div class="theme-name">瑞士</div>
-          <div class="theme-desc">极细字无背景</div>
+          <div class="theme-desc">国际主义网格</div>
         </div>
         <div class="theme-item">
-          <div class="theme-preview theme-preview-mono"><span class="mini-clock">12:00</span></div>
-          <div class="theme-name">终端</div>
-          <div class="theme-desc">等宽边框窗口</div>
-        </div>
-        <div class="theme-item">
-          <div class="theme-preview theme-preview-outline"><span class="mini-clock">12:00</span></div>
-          <div class="theme-name">描边</div>
-          <div class="theme-desc">镂空穿透壁纸</div>
-        </div>
-        <div class="theme-item">
-          <div class="theme-preview theme-preview-poster"><span class="mini-clock">12:00</span></div>
+          <div class="theme-preview theme-preview-poster"><span class="mini-clock">21:08</span></div>
           <div class="theme-name">海报</div>
-          <div class="theme-desc">超大致密字体</div>
+          <div class="theme-desc">超大致密字</div>
+        </div>
+        <div class="theme-item">
+          <div class="theme-preview theme-preview-type"><span class="mini-clock">21:08</span></div>
+          <div class="theme-name">活字</div>
+          <div class="theme-desc">细体宽字距</div>
         </div>
       </div>
     </div>
 
-    <div class="tier-section">
+    <div class="tier-block">
       <div class="tier-header">
         <div class="tier-dot" style="background:var(--accent);"></div>
         <span class="tier-label">均衡</span>
-        <span class="tier-hint">低 GPU 开销</span>
+        <span class="tier-hint">实底面板，低开销</span>
       </div>
       <div class="theme-grid">
         <div class="theme-item">
-          <div class="theme-preview theme-preview-noir"><span class="mini-clock">12:00</span></div>
+          <div class="theme-preview theme-preview-noir"><span class="mini-clock">21:08</span></div>
           <div class="theme-name">黑色电影</div>
           <div class="theme-desc">黑色底栏衬线</div>
         </div>
         <div class="theme-item">
-          <div class="theme-preview theme-preview-paper"><span class="mini-clock">12:00</span></div>
+          <div class="theme-preview theme-preview-paper"><span class="mini-clock">21:08</span></div>
           <div class="theme-name">羊皮纸</div>
-          <div class="theme-desc">温暖纸感古典</div>
+          <div class="theme-desc">温暖纸面古典</div>
         </div>
         <div class="theme-item">
-          <div class="theme-preview theme-preview-brutalist"><span class="mini-clock">12:00</span></div>
-          <div class="theme-name">粗野</div>
-          <div class="theme-desc">混凝土硬边</div>
-        </div>
-        <div class="theme-item">
-          <div class="theme-preview theme-preview-ink"><span class="mini-clock">12:00</span></div>
+          <div class="theme-preview theme-preview-ink"><span class="mini-clock">21:08</span></div>
           <div class="theme-name">水墨</div>
           <div class="theme-desc">半透明书法</div>
         </div>
       </div>
     </div>
 
-    <div class="tier-section">
+    <div class="tier-block">
       <div class="tier-header">
         <div class="tier-dot" style="background:var(--purple);"></div>
         <span class="tier-label">华丽</span>
-        <span class="tier-hint">高 GPU 开销</span>
+        <span class="tier-hint">毛玻璃与光晕</span>
       </div>
       <div class="theme-grid">
         <div class="theme-item">
-          <div class="theme-preview theme-preview-frosted"><span class="mini-clock">12:00</span></div>
+          <div class="theme-preview theme-preview-frosted"><span class="mini-clock">21:08</span></div>
           <div class="theme-name">磨砂</div>
           <div class="theme-desc">经典毛玻璃</div>
         </div>
         <div class="theme-item">
-          <div class="theme-preview theme-preview-aurora"><span class="mini-clock">12:00</span></div>
-          <div class="theme-name">极光</div>
-          <div class="theme-desc">流动渐变光</div>
-        </div>
-        <div class="theme-item">
-          <div class="theme-preview theme-preview-neon"><span class="mini-clock">12:00</span></div>
-          <div class="theme-name">霓虹</div>
-          <div class="theme-desc">赛博朋克发光</div>
-        </div>
-        <div class="theme-item">
-          <div class="theme-preview theme-preview-liquid"><span class="mini-clock">12:00</span></div>
-          <div class="theme-name">液态</div>
-          <div class="theme-desc">水银镜面光泽</div>
+          <div class="theme-preview theme-preview-solar"><span class="mini-clock">21:08</span></div>
+          <div class="theme-name">日落</div>
+          <div class="theme-desc">暖色渐变柔光</div>
         </div>
       </div>
     </div>
 
-    <div class="tip">选择主题后，下方会出现该主题的专属微调项（如字重、描边粗细、发光强度等），也可在通用设置中调整字号、颜色、对齐</div>
-  </div>
-
-  <!-- 核心功能 -->
-  <div class="section">
-    <div class="section-header">
-      <div class="section-icon" style="background:rgba(52,199,89,0.12);color:var(--green);">✨</div>
-      <h2 class="section-title">核心功能</h2>
-    </div>
-    <div class="feature-grid">
-      <div class="feature-card">
-        <h3>🖼 壁纸轮播</h3>
-        <p>图片/视频混播，4种过渡动画，10种滤镜 + 无滤镜</p>
-      </div>
-      <div class="feature-card">
-        <h3>🎨 12种主题</h3>
-        <p>极简/均衡/华丽三档，每种有专属微调项</p>
-      </div>
-      <div class="feature-card">
-        <h3>🎬 Ken Burns</h3>
-        <p>壁纸缓慢平移缩放，幅度随设置联动</p>
-      </div>
-      <div class="feature-card">
-        <h3>🎯 智能配色</h3>
-        <p>采样时钟区域壁纸亮度，自动调整文字和背景颜色</p>
-      </div>
-      <div class="feature-card">
-        <h3>⏳ 倒计时</h3>
-        <p>自定义事件倒计时，到期脉冲发光，支持智能配色</p>
-      </div>
-      <div class="feature-card">
-        <h3>💬 座右铭</h3>
-        <p>自定义座右铭轮换，默认 "One Step Ahead"</p>
-      </div>
-      <div class="feature-card">
-        <h3>🌤 天气 / 农历</h3>
-        <p>自动定位天气，农历日期与节气</p>
-      </div>
-      <div class="feature-card">
-        <h3>🔋 电池状态</h3>
-        <p>实时显示电量与充电状态</p>
-      </div>
-    </div>
-  </div>
+    <div class="tip">4.0 移除了终端、描边、粗野、极光、霓虹、液态 6 个旧主题。旧配置中的这些主题会回退到「磨砂」，并在设置页显示一次性提示。</div>
+  </section>
 
   <!-- 设置详解 -->
-  <div class="section">
+  <section class="section" id="settings">
     <div class="section-header">
       <div class="section-icon" style="background:rgba(255,149,0,0.12);color:var(--orange);">⚙️</div>
       <h2 class="section-title">设置详解</h2>
     </div>
     <ul class="settings-list">
-      <li><strong>壁纸源</strong> — 选择文件夹或单独添加图片/视频，支持 jpg/png/webp/bmp/mp4/webm/mkv 等格式</li>
-      <li><strong>闲置时间</strong> — 电脑闲置多久后触发屏保，可精确到秒；全屏应用时自动跳过</li>
-      <li><strong>视频设置</strong> — 播放完毕行为（循环/切换下一张）、音量控制</li>
-      <li><strong>滤镜</strong> — 10 种滤镜效果（另有“无滤镜”）+ 强度调节 + Ken Burns 开关与幅度</li>
-      <li><strong>时钟样式</strong> — 预设主题选择（12种，分三档）→ 主题专属微调 → 拖拽定位/对齐/字体/字号/颜色 → 智能配色开关</li>
-      <li><strong>信息展示</strong> — 天气/农历/座右铭/电池/倒计时开关，座右铭和倒计时可自定义内容；开启智能配色后倒计时颜色自动适配</li>
-      <li><strong>通用</strong> — 开机自启、版本信息、更新记录</li>
+      <li><strong>主题</strong> — 8 个真实预览卡片，可按极简 / 均衡 / 华丽筛选。切换主题只换皮肤；需要主题推荐排版时点「应用推荐布局」，或「恢复默认」回到该主题的皮肤 + 布局。</li>
+      <li><strong>排版</strong> — 系统 / 衬线 / 等宽 / 优雅 / 致密 5 种字体，字号、对齐，以及当前主题的字重、字距、日期分隔线等微调。显示时间 / 日期 / 秒数和 12/24 小时制也在这里。</li>
+      <li><strong>颜色与背景</strong> — 智能配色或手动文字颜色；磨砂、日落支持模糊强度、背景透明度和圆角；羊皮纸可换纸张色调，日落可调暖色与柔光强度。</li>
+      <li><strong>位置与动效</strong> — 九宫格快速定位、预览中自由拖拽、4 种转场、Ken Burns 关闭 / 轻柔 / 标准 / 明显、性能模式，以及全屏预览。</li>
+      <li><strong>壁纸源</strong> — 文件夹或单独图片 / 视频；支持 jpg、jpeg、png、webp、bmp、mp4、webm、mov。</li>
+      <li><strong>闲置时间</strong> — 精确到秒；可设置其他应用全屏时跳过屏保。</li>
+      <li><strong>视频设置</strong> — 播放完毕循环或切换下一张、视频音量、图片切换间隔、缩放模式（填充 / 适应 / 拉伸）。</li>
+      <li><strong>滤镜</strong> — 10 种滤镜 + 无滤镜，强度可调；滤镜只影响壁纸，不影响时钟文字。</li>
+      <li><strong>信息展示</strong> — 天气、农历、座右铭、电池、倒计时；座右铭和倒计时可自定义。智能配色开启后，倒计时颜色会跟随壁纸。</li>
+      <li><strong>通用</strong> — 开机自启、版本信息与更新记录。</li>
     </ul>
-  </div>
+  </section>
 
-  <!-- 常见问题 -->
-  <div class="section">
+  <!-- 场景技巧 -->
+  <section class="section" id="tips">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(52,199,89,0.12);color:var(--green);">✨</div>
+      <h2 class="section-title">场景技巧</h2>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h3>🖥 多显示器</h3>
+        <p>每块屏幕独立创建全屏窗口，显示同一播放列表。主屏退出时其他屏也会一起退出。</p>
+      </div>
+      <div class="feature-card">
+        <h3>🎮 全屏应用</h3>
+        <p>检测到真正的全屏窗口时自动跳过；最大化窗口不算全屏，仍会正常触发。</p>
+      </div>
+      <div class="feature-card">
+        <h3>🔊 视频声音</h3>
+        <p>音量大于 0 时视频取消静音；设为 0 则静音播放。视频格式不支持会自动跳到下一张。</p>
+      </div>
+      <div class="feature-card">
+        <h3>🎞 壁纸格式</h3>
+        <p>mkv / avi / HEVC 是否可播放取决于系统解码器；MP4(H.264) 与 WebM 兼容性最好。</p>
+      </div>
+      <div class="feature-card">
+        <h3>⚡ 性能模式</h3>
+        <p>关闭毛玻璃、柔光与 Ken Burns，适合低端 GPU、远程桌面或省电场景。</p>
+      </div>
+      <div class="feature-card">
+        <h3>🎬 Ken Burns</h3>
+        <p>缩放幅度 2%–12%，平移自动限制在安全范围内，任何比例都不会露出黑边。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
     <div class="section-header">
       <div class="section-icon" style="background:rgba(175,82,222,0.1);color:var(--purple);">❓</div>
       <h2 class="section-title">常见问题</h2>
     </div>
     <div class="faq-item">
       <div class="faq-q">屏保不触发？</div>
-      <div class="faq-a">检查闲置时间是否设置过短；确认没有全屏应用（游戏、全屏视频）在运行，全屏时会自动跳过。最大化窗口不会阻止屏保。</div>
+      <div class="faq-a">检查「闲置时间」是否设置过短或为 0；确认没有真正的全屏应用在运行。最大化窗口不会阻止屏保。锁屏或休眠恢复后，屏保窗口会自动清理。</div>
     </div>
     <div class="faq-item">
-      <div class="faq-q">视频无法播放？</div>
-      <div class="faq-a">支持 MP4(H.264)、WebM 格式。HEVC/H.265 需要系统安装解码器。</div>
+      <div class="faq-q">视频黑屏或没有声音？</div>
+      <div class="faq-a">先确认格式兼容：MP4(H.264) / WebM 最稳，HEVC/H.265 需要系统解码器。没有声音时检查「视频设置 → 视频音量」是否大于 0。不支持的视频会自动跳到下一张。</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">升级 4.0 后主题变了？</div>
+      <div class="faq-a">4.0 精简为 8 个主题，终端、描边、粗野、极光、霓虹、液态已移除。旧配置会回退到「磨砂」，并在主题页显示一次性提示；重新选择喜欢的主题即可。</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">换了主题，字号和位置为什么没变？</div>
+      <div class="faq-a">这是 4.0 的默认行为：切主题只换皮肤，保留你调好的排版。想使用主题推荐的字号、对齐和位置，点「应用推荐布局」。</div>
     </div>
     <div class="faq-item">
       <div class="faq-q">时钟看不清？</div>
-      <div class="faq-a">开启"智能配色"，系统会采样时钟所在区域的壁纸亮度，自动调整文字颜色；或手动选择对比色。</div>
+      <div class="faq-a">开启「智能配色」，系统会采样时钟所在区域的壁纸亮度，自动选择深色或浅色文字；也可以手动选一个高对比颜色。</div>
     </div>
     <div class="faq-item">
-      <div class="faq-q">如何拖动时钟位置？</div>
-      <div class="faq-a">在设置页右侧预览区，直接拖拽时钟到想要的位置。</div>
+      <div class="faq-q">如何拖动时钟？</div>
+      <div class="faq-a">在设置页底部预览中直接拖拽时钟；也可以在「位置与动效 → 位置」里使用九宫格，或点「主题位置」「居中」。位置按屏幕比例保存。</div>
     </div>
     <div class="faq-item">
-      <div class="faq-q">海报主题时间看不见？</div>
-      <div class="faq-a">海报主题默认字号很大且紧凑，如果屏幕较小可能显示不全，请在通用设置中调小字号。</div>
+      <div class="faq-q">开机自启没有生效？</div>
+      <div class="faq-a">在「通用」中打开开机自启；如果系统安全软件拦截了注册表写入，请允许本应用创建启动项。安装版与便携版使用不同的可执行文件路径。</div>
     </div>
     <div class="faq-item">
-      <div class="faq-q">倒计时颜色怎么改？</div>
-      <div class="faq-a">关闭"智能配色"后，添加倒计时事件时会出现颜色选择器；开启智能配色时颜色自动适配壁纸。</div>
+      <div class="faq-q">安装时提示“未知发布者”？</div>
+      <div class="faq-a">安装包暂未做代码签名，Windows SmartScreen 可能提示未知发布者。请确认安装包来自本项目的 GitHub Releases，再选择「更多信息 → 仍要运行」。</div>
     </div>
     <div class="faq-item">
-      <div class="faq-q">如何退出应用？</div>
-      <div class="faq-a">右键系统托盘图标 → 退出。关闭设置窗口不会退出应用。</div>
+      <div class="faq-q">如何彻底退出应用？</div>
+      <div class="faq-a">右键系统托盘图标 → 退出。关闭设置窗口只是隐藏，应用会继续在托盘运行并保持屏保功能。</div>
     </div>
-  </div>
+  </section>
 
   <!-- 更新记录 -->
-  <div class="section">
+  <section class="section" id="changelog">
     <div class="section-header">
       <div class="section-icon" style="background:rgba(255,59,48,0.1);color:var(--red);">📋</div>
       <h2 class="section-title">更新记录</h2>
     </div>
-    <div class="changelog">
-      <div class="changelog-item">
-        <span class="changelog-tag tag-fix">修复</span>
-        <span class="changelog-text">修复打包后全屏检测脚本无法执行的问题；最大化窗口不再误判为全屏</span>
-      </div>
-      <div class="changelog-item">
-        <span class="changelog-tag tag-fix">修复</span>
-        <span class="changelog-text">修复 Ken Burns 与转场动画冲突、视频音量无效、开发模式无法加载壁纸</span>
-      </div>
-      <div class="changelog-item">
-        <span class="changelog-tag tag-new">新功能</span>
-        <span class="changelog-text">多显示器屏保；预览与屏保共用同一套渲染逻辑</span>
-      </div>
-      <div class="changelog-item">
-        <span class="changelog-tag tag-improve">改进</span>
-        <span class="changelog-text">移除 no-sandbox、默认拒绝权限并加入 CSP；配置写入防抖，减少磁盘与注册表操作</span>
-      </div>
-      <div class="changelog-item">
-        <span class="changelog-tag tag-new">新功能</span>
-        <span class="changelog-text">时钟主题系统重构 — 12种全新设计风格，每种有独特排版/字体/边框/背景</span>
-      </div>
-      <div class="changelog-item">
-        <span class="changelog-tag tag-new">新功能</span>
-        <span class="changelog-text">主题微调系统 — 每种主题提供专属细节调节（字重、描边、色调、发光强度等）</span>
-      </div>
-      <div class="changelog-item">
-        <span class="changelog-tag tag-new">新功能</span>
-        <span class="changelog-text">新增字体：致密体（海报主题）、等宽终端体（终端主题）</span>
-      </div>
-      <div class="changelog-item">
-        <span class="changelog-tag tag-improve">改进</span>
-        <span class="changelog-text">滤镜系统统一 — 预览与屏保共享同一套逻辑，新增滤镜只需一处定义</span>
-      </div>
-      <div class="changelog-item">
-        <span class="changelog-tag tag-improve">改进</span>
-        <span class="changelog-text">预览框信息展示完全对齐屏保 — 农历真实计算、座右铭动态读取、倒计时真实天数</span>
-      </div>
-      <div class="changelog-item">
-        <span class="changelog-tag tag-improve">改进</span>
-        <span class="changelog-text">倒计时支持智能配色 — 开启 autoColor 时倒计时跟随自动调整颜色</span>
-      </div>
-      <div class="changelog-item">
-        <span class="changelog-tag tag-improve">改进</span>
-        <span class="changelog-text">Ken Burns 效果重写 — 动画周期与壁纸切换间隔联动，幅度随设置线性增长</span>
-      </div>
-      <div class="changelog-item">
-        <span class="changelog-tag tag-improve">改进</span>
-        <span class="changelog-text">全屏检测修正 — 只识别真正的全屏窗口，最大化窗口不再阻止屏保</span>
-      </div>
-      <div class="changelog-item">
-        <span class="changelog-tag tag-improve">改进</span>
-        <span class="changelog-text">智能配色采样区域精确化 — 只检测时钟所在区域而非整张壁纸</span>
-      </div>
-      <div class="changelog-item">
-        <span class="changelog-tag tag-fix">修复</span>
-        <span class="changelog-text">修复滤镜在预览框部分情况下不生效的问题</span>
-      </div>
-      <div class="changelog-item">
-        <span class="changelog-tag tag-fix">修复</span>
-        <span class="changelog-text">修复预览框座右铭显示为硬编码文本而非用户配置的问题</span>
-      </div>
+
+    <div class="changelog-version">v4.0.0</div>
+    <div class="changelog-item">
+      <span class="changelog-tag tag-new">新功能</span>
+      <span class="changelog-text">8 个精品主题：新增「活字」与「日落」，移除终端 / 描边 / 粗野 / 极光 / 霓虹 / 液态</span>
     </div>
-  </div>
+    <div class="changelog-item">
+      <span class="changelog-tag tag-new">新功能</span>
+      <span class="changelog-text">时钟设置改为 4 段标签页，窗口扩大到 920×680；主题卡片使用真实字体与 CSS 渲染</span>
+    </div>
+    <div class="changelog-item">
+      <span class="changelog-tag tag-new">新功能</span>
+      <span class="changelog-text">性能模式与全屏预览；低端 GPU 可关闭毛玻璃、柔光和 Ken Burns</span>
+    </div>
+    <div class="changelog-item">
+      <span class="changelog-tag tag-improve">改进</span>
+      <span class="changelog-text">切换主题只换皮肤，保留字号、对齐和位置；「应用推荐布局」单独应用主题排版</span>
+    </div>
+    <div class="changelog-item">
+      <span class="changelog-tag tag-improve">改进</span>
+      <span class="changelog-text">Ken Burns 重写：安全平移不再露黑边，去掉来回摆动，换图缩放差更小，支持减少动态</span>
+    </div>
+    <div class="changelog-item">
+      <span class="changelog-tag tag-breaking">变更</span>
+      <span class="changelog-text">旧主题 ID 不再兼容，统一回退到「磨砂」；旧主题专属配置键会在启动时清理</span>
+    </div>
+
+    <div class="changelog-version">v3.1.5</div>
+    <div class="changelog-item">
+      <span class="changelog-tag tag-fix">修复</span>
+      <span class="changelog-text">修复打包后全屏检测脚本无法执行；最大化窗口不再误判为全屏</span>
+    </div>
+    <div class="changelog-item">
+      <span class="changelog-tag tag-fix">修复</span>
+      <span class="changelog-text">修复 Ken Burns 与转场冲突、视频音量无效、开发模式无法加载壁纸</span>
+    </div>
+    <div class="changelog-item">
+      <span class="changelog-tag tag-new">新功能</span>
+      <span class="changelog-text">多显示器屏保；预览与屏保共用同一套渲染与信息逻辑</span>
+    </div>
+    <div class="changelog-item">
+      <span class="changelog-tag tag-improve">改进</span>
+      <span class="changelog-text">移除 no-sandbox、默认拒绝权限、加入 CSP；配置写入防抖，减少磁盘与注册表操作</span>
+    </div>
+  </section>
 
 </div>
 
+<a class="to-top" href="#top" title="回到顶部">↑</a>
+
 <div class="footer">
-  壁纸屏保 &nbsp;·&nbsp; One Step Ahead
+  壁纸屏保 v4.0.0 &nbsp;·&nbsp; One Step Ahead &nbsp;·&nbsp; GPL-3.0
 </div>
 
 </body>

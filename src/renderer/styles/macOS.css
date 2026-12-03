@@ -242,7 +242,7 @@
 
 .settings-content {
   flex: 1;
-  padding: 28px 32px;
+  padding: 20px 32px 28px;
   overflow-y: auto;
   -webkit-user-select: text;
   user-select: text;
@@ -654,24 +654,99 @@
 
 .settings-preview {
   flex-shrink: 0;
-  padding: 16px 32px 20px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 32px 16px;
   border-top: 0.5px solid var(--macos-border);
   background: var(--macos-bg);
 }
 
-.settings-preview-label {
-  font-size: 11px;
-  font-weight: 500;
+.settings-preview-stage {
+  flex: 0 1 350px;
+  min-width: 200px;
+}
+
+.settings-preview-stage .preview-box {
+  max-width: 100%;
+}
+
+.settings-preview-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.settings-preview-eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--macos-text-secondary);
+}
+
+.settings-preview-name {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--macos-text);
+}
+
+.settings-preview-desc {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--macos-text-secondary);
+}
+
+.settings-preview-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.settings-preview-gpu {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(120, 120, 128, 0.12);
   color: var(--macos-text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin-bottom: 10px;
+  white-space: nowrap;
+}
+
+.settings-preview-tip {
+  font-size: 10.5px;
+  color: var(--macos-text-secondary);
+}
+
+.settings-preview-fullscreen {
+  margin-top: 10px;
+  padding: 5px 16px;
+}
+
+.settings-preview-hint {
+  margin: 2px 0 0;
+  font-size: 10px;
+  color: var(--macos-text-secondary);
+  opacity: 0.8;
+}
+
+@media (max-width: 820px) {
+  .settings-preview-meta {
+    display: none;
+  }
 }
 
 .preview-box {
   position: relative;
   width: 100%;
-  max-width: 360px;
+  max-width: 400px;
   aspect-ratio: 16 / 9;
   border-radius: var(--macos-radius);
   overflow: hidden;
@@ -850,272 +925,7 @@
   background: rgba(255, 59, 48, 0.1);
 }
 
-/* ========== 预设主题卡片 ========== */
-
-.preset-tier {
-  margin-bottom: 16px;
-}
-
-.preset-tier:last-child {
-  margin-bottom: 0;
-}
-
-.preset-tier-header {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 8px;
-  padding: 0 2px;
-}
-
-.preset-tier-label {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--macos-text);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.preset-tier-hint {
-  font-size: 10px;
-  color: var(--macos-text-secondary);
-  opacity: 0.7;
-}
-
-.preset-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.preset-card {
-  display: flex;
-  flex-direction: column;
-  background: var(--macos-card-bg);
-  border-radius: var(--macos-radius);
-  box-shadow: var(--macos-shadow);
-  overflow: hidden;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, outline-color 0.15s ease;
-  border: none;
-  outline: 2px solid transparent;
-  outline-offset: -2px;
-  padding: 0;
-  text-align: left;
-}
-
-.preset-card:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.preset-card:active {
-  transform: translateY(0);
-}
-
-.preset-card.active {
-  outline-color: var(--macos-accent);
-  box-shadow: 0 0 0 1px var(--macos-accent), 0 4px 12px rgba(0, 122, 255, 0.15);
-}
-
-.preset-card-preview {
-  height: 64px;
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-}
-
-.preset-mini-screen {
-  position: absolute;
-  inset: 0;
-}
-
-.preset-mini-clock {
-  position: absolute;
-  border-radius: 4px;
-}
-
-/* ── 轻量组 ── */
-
-/* Swiss: top-left minimal */
-.preset-mini-swiss .preset-mini-clock {
-  top: 10px; left: 10px;
-  width: 38px; height: 16px;
-  background: transparent;
-  border-bottom: 1.5px solid rgba(255, 255, 255, 0.7);
-  border-radius: 0;
-}
-.preset-mini-swiss {
-  background: linear-gradient(135deg, #2a2a2a 0%, #1e1e1e 100%) !important;
-}
-
-/* Mono: center terminal */
-.preset-mini-mono .preset-mini-clock {
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  width: 50px; height: 20px;
-  background: rgba(0, 0, 0, 0.75);
-  border: 1px solid #00FF66;
-  border-radius: 2px;
-  box-shadow: 0 0 6px rgba(0,255,102,0.3);
-}
-.preset-mini-mono {
-  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%) !important;
-}
-
-/* Outline: center hollow text */
-.preset-mini-outline .preset-mini-clock {
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  width: 50px; height: 22px;
-  border: 1.5px solid rgba(255, 255, 255, 0.7);
-  background: transparent;
-  border-radius: 0;
-}
-.preset-mini-outline {
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%) !important;
-}
-
-/* Poster: center oversized */
-.preset-mini-poster .preset-mini-clock {
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  width: 64px; height: 30px;
-  background: transparent;
-  border-radius: 0;
-}
-.preset-mini-poster {
-  background: linear-gradient(135deg, #2a1a0a 0%, #1a0a0a 100%) !important;
-}
-
-/* ── 均衡组 ── */
-
-/* Noir: bottom-left solid */
-.preset-mini-noir .preset-mini-clock {
-  bottom: 8px; left: 8px;
-  width: 48px; height: 20px;
-  background: rgba(0, 0, 0, 0.65);
-  border: 1px solid rgba(240, 237, 229, 0.1);
-  border-radius: 3px;
-}
-.preset-mini-noir {
-  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0a0a0a 100%) !important;
-}
-
-/* Paper: bottom-left warm */
-.preset-mini-paper .preset-mini-clock {
-  bottom: 8px; left: 8px;
-  width: 44px; height: 18px;
-  background: #F5E6C8;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 4px;
-}
-.preset-mini-paper {
-  background: linear-gradient(135deg, #2a2418 0%, #3a2e1e 100%) !important;
-}
-
-/* Brutalist: center concrete */
-.preset-mini-brutalist .preset-mini-clock {
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  width: 54px; height: 24px;
-  background: #B8B8B8;
-  border: 2px solid #333;
-  border-radius: 0;
-}
-.preset-mini-brutalist {
-  background: linear-gradient(135deg, #3a3a3a 0%, #2a2a2a 50%, #1a1a1a 100%) !important;
-}
-
-/* Ink: center translucent */
-.preset-mini-ink .preset-mini-clock {
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  width: 48px; height: 22px;
-  background: rgba(20, 20, 30, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 6px;
-}
-.preset-mini-ink {
-  background: linear-gradient(135deg, #1a1a2e 0%, #2a1a3e 100%) !important;
-}
-
-/* ── 华丽组 ── */
-
-/* Frosted: center glass */
-.preset-mini-frosted .preset-mini-clock {
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  width: 52px; height: 22px;
-  background: rgba(250, 250, 248, 0.1);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 8px;
-}
-.preset-mini-frosted {
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%) !important;
-}
-
-/* Aurora: center gradient */
-.preset-mini-aurora .preset-mini-clock {
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  width: 50px; height: 22px;
-  background: linear-gradient(135deg, rgba(0,255,136,0.15), rgba(136,0,255,0.1));
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 8px;
-}
-.preset-mini-aurora {
-  background: linear-gradient(135deg, #0f0c29 0%, #1a3a4e 50%, #24243e 100%) !important;
-}
-
-/* Neon: center glow */
-.preset-mini-neon .preset-mini-clock {
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  width: 48px; height: 20px;
-  background: rgba(0, 0, 0, 0.4);
-  border: 1px solid #00FFFF;
-  border-radius: 6px;
-  box-shadow: 0 0 8px #00FFFF, 0 0 16px rgba(0,255,255,0.3);
-}
-.preset-mini-neon {
-  background: linear-gradient(135deg, #0a0a1a 0%, #1a0a1e 50%, #0a0a28 100%) !important;
-}
-
-/* Liquid: center glossy */
-.preset-mini-liquid .preset-mini-clock {
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  width: 52px; height: 22px;
-  background: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04));
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 10px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-.preset-mini-liquid {
-  background: linear-gradient(135deg, #0a1a2e 0%, #0f2a3e 50%, #0a1e2e 100%) !important;
-}
-
-.preset-card-info {
-  padding: 8px 10px;
-}
-
-.preset-card-name {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--macos-text);
-  letter-spacing: -0.01em;
-}
-
-.preset-card-desc {
-  font-size: 10px;
-  color: var(--macos-text-secondary);
-  margin-top: 1px;
-  line-height: 1.3;
-}
+/* ========== 时钟设置（4.0） ========== */
 
 /* ========== 位置九宫格 ========== */
 
@@ -1356,4 +1166,482 @@
 
 .changelog-text {
   flex: 1;
+}
+
+/* ========== 时钟设置：标签页（4.0） ========== */
+
+.clock-settings {
+  display: flex;
+  flex-direction: column;
+}
+
+.clock-settings-head {
+  margin-bottom: 12px;
+}
+
+.clock-settings-head .settings-panel-title {
+  margin-bottom: 10px;
+}
+
+.clock-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background: rgba(120, 120, 128, 0.12);
+  border-radius: 9px;
+}
+
+.clock-tab {
+  flex: 1;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--macos-text);
+  font-family: var(--macos-font);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.clock-tab:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.clock-tab.active {
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 0.5px 1px rgba(0, 0, 0, 0.05);
+  font-weight: 600;
+}
+
+/* ========== 时钟设置：通用分组 ========== */
+
+.clock-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.clock-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 0 2px;
+}
+
+.clock-section-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.clock-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--macos-text);
+  letter-spacing: 0.02em;
+}
+
+.clock-section-hint {
+  font-size: 10px;
+  color: var(--macos-text-secondary);
+  opacity: 0.85;
+}
+
+.clock-section-card {
+  margin-bottom: 0;
+}
+
+.clock-row-text {
+  min-width: 0;
+  padding-right: 16px;
+}
+
+.clock-inline-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.clock-btn-quiet {
+  background: rgba(120, 120, 128, 0.12);
+  color: var(--macos-text);
+}
+
+.clock-btn-quiet:hover {
+  background: rgba(120, 120, 128, 0.2);
+}
+
+.clock-muted-value {
+  font-size: 12px;
+  color: var(--macos-text-secondary);
+}
+
+.clock-tunable-group {
+  margin-top: 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--macos-border);
+}
+
+.clock-tunable-title {
+  padding: 4px 0 2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--macos-text-secondary);
+}
+
+.macos-segmented-wrap {
+  flex-wrap: wrap;
+}
+
+.macos-segmented-wrap .macos-segmented-btn {
+  padding: 4px 10px;
+  font-size: 11px;
+}
+
+/* ========== 时钟设置：主题画廊 ========== */
+
+.theme-migration-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 149, 0, 0.24);
+  border-radius: 8px;
+  background: rgba(255, 149, 0, 0.1);
+  color: #8a5a00;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.theme-migration-dismiss {
+  flex-shrink: 0;
+  border: none;
+  border-radius: 5px;
+  padding: 3px 9px;
+  background: rgba(255, 149, 0, 0.18);
+  color: #8a5a00;
+  font-family: var(--macos-font);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.theme-migration-dismiss:hover {
+  background: rgba(255, 149, 0, 0.28);
+}
+
+.theme-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 2px 10px;
+}
+
+.theme-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.theme-action-btn {
+  padding: 4px 10px;
+  font-size: 11px;
+}
+
+.theme-filter {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  background: rgba(120, 120, 128, 0.1);
+  flex-shrink: 0;
+}
+
+.theme-filter-chip {
+  border: none;
+  border-radius: 5px;
+  padding: 3px 9px;
+  background: transparent;
+  color: var(--macos-text);
+  font-family: var(--macos-font);
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.theme-filter-chip:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.theme-filter-chip.active {
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  font-weight: 600;
+}
+
+.theme-gallery-hint {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--macos-text-secondary);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 800px) {
+  .theme-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: none;
+  border-radius: var(--macos-radius);
+  overflow: hidden;
+  background: var(--macos-card-bg);
+  box-shadow: var(--macos-shadow);
+  cursor: pointer;
+  text-align: left;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, outline-color 0.15s ease;
+  contain: content;
+}
+
+.theme-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.12);
+}
+
+.theme-card:active {
+  transform: translateY(0);
+}
+
+.theme-card.active {
+  outline-color: var(--macos-accent);
+  box-shadow: 0 0 0 1px var(--macos-accent), 0 5px 14px rgba(0, 122, 255, 0.16);
+}
+
+.theme-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.theme-thumb-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  pointer-events: none;
+}
+
+.theme-thumb-clock {
+  pointer-events: none;
+  cursor: default;
+  transition: none;
+}
+
+.theme-thumb-stage .clock-container {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation: none !important;
+}
+
+.theme-card-info {
+  padding: 6px 10px 7px;
+}
+
+.theme-card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.theme-card-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--macos-text);
+  letter-spacing: -0.01em;
+}
+
+.theme-card-tier {
+  flex-shrink: 0;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(120, 120, 128, 0.12);
+  color: var(--macos-text-secondary);
+  text-transform: uppercase;
+}
+
+.theme-card-desc {
+  margin-top: 1px;
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--macos-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ========== 时钟设置：字体卡片 ========== */
+
+.font-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.font-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px 7px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(120, 120, 128, 0.08);
+  cursor: pointer;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition: background 0.15s ease, outline-color 0.15s ease;
+}
+
+.font-card:hover {
+  background: rgba(120, 120, 128, 0.14);
+}
+
+.font-card.active {
+  outline-color: var(--macos-accent);
+  background: rgba(0, 122, 255, 0.08);
+}
+
+.font-card-sample {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--macos-text);
+}
+
+.font-card-label {
+  font-size: 10px;
+  color: var(--macos-text-secondary);
+}
+
+/* ========== 时钟设置：位置 ========== */
+
+.position-editor {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 6px 0 8px;
+}
+
+.position-editor .position-grid {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.position-editor-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.position-editor-title {
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--macos-text);
+}
+
+.position-editor-text p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--macos-text-secondary);
+}
+
+/* ========== 时钟设置：Ken Burns 预设 ========== */
+
+.kb-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 4px 0 8px;
+}
+
+.kb-preset-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(120, 120, 128, 0.08);
+  cursor: pointer;
+  text-align: left;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition: background 0.15s ease, outline-color 0.15s ease;
+}
+
+.kb-preset-card:hover {
+  background: rgba(120, 120, 128, 0.14);
+}
+
+.kb-preset-card.active {
+  outline-color: var(--macos-accent);
+  background: rgba(0, 122, 255, 0.08);
+}
+
+.kb-preset-card.muted {
+  opacity: 0.55;
+}
+
+.kb-preset-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--macos-text);
+}
+
+.kb-preset-desc {
+  font-size: 10px;
+  color: var(--macos-text-secondary);
+}
+
+/* ========== 更新记录：破坏性变更 ========== */
+
+.changelog-item-breaking .changelog-badge {
+  background: rgba(255, 59, 48, 0.1);
+  color: #ff3b30;
 }
