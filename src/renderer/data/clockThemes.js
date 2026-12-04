@@ -1,145 +1,159 @@
-// 时钟主题统一定义 — 新增主题只需在此添加一条 + 在 CSS 中加一个 .clock-theme-xxx 类
-// 架构：主题定义（visual 皮肤 + layout 布局）→ getClockStyle() → ScreensaverView + 预览共用
+// 时钟主题统一定义 — 新增主题只需在此添加一条 + 在 ClockThemes.css 中加一个 .clock-theme-xxx 类
 //
-// 4.0 起主题分成 visual / layout 两组默认值：
-//   visual  — 字体、颜色、玻璃/面板参数、主题微调；切主题时应用
-//   layout  — 对齐、字号、位置；“应用推荐布局”时才应用
-// 这样用户调好的排版和位置不会在换主题时被覆盖。
+// 4.0.1 起主题是「整套构图」：字号、字体、对齐、信息分区都由主题决定，
+// 用户只保留位置拖动、主色、内容开关与时间格式。
+// layout 只保留位置；visual 只保留主色。
+//
+// 主题 CSS 使用容器查询单位（cqw），因此缩略图在 1920 舞台上渲染时
+// 与真实屏保保持同样的比例与字号。
 
 export const TIERS = [
-  { key: 1, label: '极简', hint: '无背景，纯排版' },
-  { key: 2, label: '均衡', hint: '实底面板，低开销' },
-  { key: 3, label: '华丽', hint: '毛玻璃与光晕' },
+  { key: 1, label: '极简', hint: '纯排版，低开销' },
+  { key: 2, label: '均衡', hint: '纸张/色块，中等开销' },
+  { key: 3, label: '华丽', hint: '光晕与轨道动效' },
 ];
 
 export const CLOCK_THEMES = [
-  // ═══════════════════════════════════════════
-  //  极简 · 无背景
-  // ═══════════════════════════════════════════
   {
-    id: 'swiss',
-    name: '瑞士',
-    desc: '国际主义网格，极细无衬线',
-    tier: 1,
-    supportsGlass: false,
-    preview: { bg: 'linear-gradient(135deg, #3a3f46 0%, #1b1e24 60%, #0e1013 100%)' },
-    visual: { clockFont: 'system', clockColor: '#FFFFFF', glassBlur: 0, glassOpacity: 0, glassRadius: 0 },
-    layout: { clockAlign: 'left', clockFontSize: 88, clockPosition: { x: 0.06, y: 0.12 } },
-    tunables: [
-      { key: 'swissWeight', cssVar: '--t-weight', group: 'type', label: '字重', type: 'select', default: 200,
-        options: [{ value: 200, label: '极细' }, { value: 300, label: '细' }, { value: 400, label: '常规' }, { value: 500, label: '中等' }] },
-      { key: 'swissSpacing', cssVar: '--t-spacing', group: 'type', label: '日期字间距', type: 'range', min: 0, max: 15, default: 4, unit: 'px' },
-    ],
-  },
-  {
-    id: 'poster',
-    name: '海报',
-    desc: '超大致密字，编辑海报感',
-    tier: 1,
-    supportsGlass: false,
-    preview: { bg: 'linear-gradient(135deg, #3a2413 0%, #241009 55%, #120806 100%)' },
-    visual: { clockFont: 'condensed', clockColor: '#FFFFFF', glassBlur: 0, glassOpacity: 0, glassRadius: 0 },
-    layout: { clockAlign: 'center', clockFontSize: 180, clockPosition: { x: 0.5, y: 0.5 } },
-    tunables: [
-      { key: 'posterCondense', cssVar: '--t-condense', group: 'type', label: '紧凑度', type: 'range', min: 70, max: 100, default: 85 },
-    ],
-  },
-  {
-    id: 'type',
-    name: '活字',
-    desc: '大字号细体，宽字距日期',
-    tier: 1,
-    supportsGlass: false,
-    preview: { bg: 'linear-gradient(135deg, #2c3138 0%, #191d22 65%, #101318 100%)' },
-    visual: { clockFont: 'system', clockColor: '#F4F1EA', glassBlur: 0, glassOpacity: 0, glassRadius: 0 },
-    layout: { clockAlign: 'center', clockFontSize: 156, clockPosition: { x: 0.5, y: 0.5 } },
-    tunables: [
-      { key: 'typeWeight', cssVar: '--t-weight', group: 'type', label: '时间字重', type: 'select', default: 300,
-        options: [{ value: 200, label: '极细' }, { value: 300, label: '细' }, { value: 400, label: '常规' }] },
-      { key: 'typeTracking', cssVar: '--t-tracking', group: 'type', label: '时间字距', type: 'range', min: -8, max: 4, default: -2, unit: 'px' },
-      { key: 'typeRule', cssVar: '--t-rule', group: 'type', label: '日期分隔线', type: 'toggle', default: true },
-    ],
-  },
-
-  // ═══════════════════════════════════════════
-  //  均衡 · 实底 / 半透明面板
-  // ═══════════════════════════════════════════
-  {
-    id: 'noir',
-    name: '黑色电影',
-    desc: '黑色底栏，电影字幕感',
-    tier: 2,
-    supportsGlass: false,
-    preview: { bg: 'linear-gradient(135deg, #1a1a1a 0%, #0b0b0b 70%, #050505 100%)' },
-    visual: { clockFont: 'elegant', clockColor: '#F0EDE5', glassBlur: 0, glassOpacity: 0, glassRadius: 4 },
-    layout: { clockAlign: 'left', clockFontSize: 84, clockPosition: { x: 0.06, y: 0.9 } },
-    tunables: [
-      { key: 'noirOpacity', cssVar: '--t-bg-opacity', group: 'panel', label: '底栏不透明度', type: 'range', min: 40, max: 95, default: 75, unit: '%', cssUnit: '' },
-    ],
-  },
-  {
-    id: 'paper',
-    name: '羊皮纸',
-    desc: '温暖纸面，古典衬线',
-    tier: 2,
-    supportsGlass: false,
-    preview: { bg: 'linear-gradient(135deg, #5a4a33 0%, #352a1c 60%, #221a10 100%)' },
-    visual: { clockFont: 'serif', clockColor: '#3A2A1A', glassBlur: 0, glassOpacity: 0, glassRadius: 8 },
-    layout: { clockAlign: 'left', clockFontSize: 78, clockPosition: { x: 0.08, y: 0.85 } },
-    tunables: [
-      { key: 'paperTone', cssVar: '--t-bg', group: 'color', label: '纸张色调', type: 'select', default: '#F5E6C8',
-        options: [{ value: '#F5E6C8', label: '米黄' }, { value: '#E8D5B0', label: '陈旧' }, { value: '#FAFAF5', label: '雪白' }] },
-    ],
-  },
-  {
-    id: 'ink',
-    name: '水墨',
-    desc: '半透明深色，书法衬线',
-    tier: 2,
-    supportsGlass: false,
-    preview: { bg: 'linear-gradient(135deg, #262b36 0%, #171b24 60%, #0e1118 100%)' },
-    visual: { clockFont: 'elegant', clockColor: '#F5F0E8', glassBlur: 0, glassOpacity: 0, glassRadius: 12 },
-    layout: { clockAlign: 'center', clockFontSize: 92, clockPosition: { x: 0.5, y: 0.5 } },
-    tunables: [
-      { key: 'inkOpacity', cssVar: '--t-bg-opacity', group: 'panel', label: '底栏不透明度', type: 'range', min: 30, max: 80, default: 50, unit: '%', cssUnit: '' },
-    ],
-  },
-
-  // ═══════════════════════════════════════════
-  //  华丽 · 毛玻璃 / 光晕
-  // ═══════════════════════════════════════════
-  {
-    id: 'frosted',
-    name: '磨砂',
-    desc: '经典毛玻璃，柔和圆角',
+    id: 'orbit',
+    name: '轨道',
+    desc: '轨道环与星图，等宽标注',
     tier: 3,
-    supportsGlass: true,
-    preview: { bg: 'linear-gradient(135deg, #1d2b3a 0%, #12202e 55%, #0a141d 100%)' },
-    visual: { clockFont: 'system', clockColor: '#FAFAF8', glassBlur: 28, glassOpacity: 8, glassRadius: 28 },
-    layout: { clockAlign: 'center', clockFontSize: 116, clockPosition: { x: 0.5, y: 0.5 } },
+    preview: { bg: 'linear-gradient(135deg, #101a2c 0%, #070c16 60%, #03060b 100%)' },
+    visual: { clockColor: '#EAF1FF' },
+    layout: { clockPosition: { x: 0.5, y: 0.5 } },
+    labels: {
+      kicker: 'ORBIT / 轨道',
+      kickerSub: 'ALT 408 KM',
+      footer: 'LEO · 51.6° INCLINATION / 7.66 KM·S⁻¹',
+    },
     tunables: [],
   },
   {
-    id: 'solar',
-    name: '日落',
-    desc: '暖色渐变，落日柔光',
+    id: 'grid',
+    name: '网格',
+    desc: '瑞士网格，时间与信息分栏',
+    tier: 1,
+    preview: { bg: 'linear-gradient(135deg, #233447 0%, #101c2a 58%, #070c12 100%)' },
+    visual: { clockColor: '#F4F1EA' },
+    layout: { clockPosition: { x: 0.5, y: 0.5 } },
+    labels: {
+      kicker: 'ZEIT / EDITION',
+      kickerSub: 'ZÜRICH · 47.3769° N / 8.5417° E',
+      footer: 'SWISS GRID / WALLPAPER SCREENSAVER',
+    },
+    tunables: [],
+  },
+  {
+    id: 'cinema',
+    name: '片头',
+    desc: '黑底红字，片尾字幕式排布',
+    tier: 2,
+    preview: { bg: 'linear-gradient(135deg, #2a0d16 0%, #12060a 54%, #050304 100%)' },
+    visual: { clockColor: '#D33A2C' },
+    layout: { clockPosition: { x: 0.5, y: 0.5 } },
+    labels: {
+      kicker: '现在',
+      kickerSub: 'NOW',
+      label: '本地时间',
+      labelSub: 'LOCAL TIME',
+      footer: 'A WALLPAPER SCREENSAVER / LOCAL TIME · 24H',
+    },
+    tunables: [],
+  },
+  {
+    id: 'horizon',
+    name: '地平线',
+    desc: '太阳圆盘，地平线与竖排日期',
     tier: 3,
-    supportsGlass: true,
-    preview: { bg: 'linear-gradient(135deg, #4a2430 0%, #6b3a28 52%, #241018 100%)' },
-    visual: { clockFont: 'serif', clockColor: '#FFF4E6', glassBlur: 22, glassOpacity: 14, glassRadius: 32 },
-    layout: { clockAlign: 'right', clockFontSize: 92, clockPosition: { x: 0.9, y: 0.82 } },
-    tunables: [
-      { key: 'solarWarmth', cssVar: '--t-warmth', group: 'color', label: '暖色强度', type: 'range', min: 0, max: 100, default: 60 },
-      { key: 'solarGlow', cssVar: '--t-glow', group: 'panel', label: '柔光强度', type: 'range', min: 0, max: 100, default: 50 },
-    ],
+    preview: { bg: 'linear-gradient(135deg, #7a3a2a 0%, #c46a45 44%, #2a1216 100%)' },
+    visual: { clockColor: '#FFF3E2' },
+    layout: { clockPosition: { x: 0.5, y: 0.5 } },
+    labels: {
+      kicker: 'SUNSET · LOCAL TIME',
+      footer: 'HORIZON / 31.2304° N · 121.4737° E',
+    },
+    tunables: [],
+  },
+  {
+    id: 'riso',
+    name: '孔版',
+    desc: '双色套印，错位与网点',
+    tier: 2,
+    preview: { bg: 'linear-gradient(135deg, #f0e2cc 0%, #e7b9c0 46%, #173a86 100%)' },
+    visual: { clockColor: '#183C8F' },
+    layout: { clockPosition: { x: 0.5, y: 0.5 } },
+    labels: {
+      kicker: 'RISOGRAPH / EDITION 02',
+      footer: 'TWO INKS / OVERPRINT / 2026',
+    },
+    tunables: [],
+  },
+  {
+    id: 'specimen',
+    name: '字范',
+    desc: '字体样本，基线网格与批注',
+    tier: 1,
+    preview: { bg: 'linear-gradient(135deg, #d9d6cc 0%, #efece4 52%, #b8b4a8 100%)' },
+    visual: { clockColor: '#161616' },
+    layout: { clockPosition: { x: 0.5, y: 0.5 } },
+    labels: {
+      kicker: 'TYPE SPECIMEN / No. 042',
+      kickerSub: 'SCALE 1:1',
+      footer: 'WALLPAPER SCREENSAVER — SPECIMEN SHEET',
+    },
+    tunables: [],
+  },
+  {
+    id: 'herbarium',
+    name: '标本',
+    desc: '植物标本，椭圆框与纸标签',
+    tier: 2,
+    preview: { bg: 'linear-gradient(135deg, #4c5440 0%, #8c8a66 46%, #2d2a1f 100%)' },
+    visual: { clockColor: '#2F3A2A' },
+    layout: { clockPosition: { x: 0.5, y: 0.5 } },
+    labels: {
+      kicker: 'HERBARIUM / 标本',
+      kickerSub: 'FOLIO 027',
+      footer: 'COLLECTED IN SHANGHAI · 31.23°N 121.47°E',
+    },
+    tunables: [],
+  },
+  {
+    id: 'scroll',
+    name: '卷轴',
+    desc: '立轴宣纸，竖排日期与印章',
+    tier: 2,
+    preview: { bg: 'linear-gradient(135deg, #3d2c20 0%, #241a14 54%, #120d0a 100%)' },
+    visual: { clockColor: '#1D1A16' },
+    layout: { clockPosition: { x: 0.5, y: 0.5 } },
+    labels: {
+      kicker: '卷轴 / SCROLL',
+      mark: '時',
+      footer: '墨 · 纸 · 印',
+    },
+    tunables: [],
   },
 ];
 
 export const THEME_IDS = CLOCK_THEMES.map((t) => t.id);
-export const DEFAULT_THEME_ID = 'frosted';
+export const DEFAULT_THEME_ID = 'orbit';
+
+// 3.x / 4.0 旧主题到新构图的对应关系。
+const THEME_ALIASES = {
+  swiss: 'grid',
+  poster: 'riso',
+  type: 'specimen',
+  noir: 'cinema',
+  paper: 'herbarium',
+  ink: 'scroll',
+  frosted: 'orbit',
+  solar: 'horizon',
+};
 
 export function normalizeThemeId(themeId) {
-  return THEME_IDS.includes(themeId) ? themeId : DEFAULT_THEME_ID;
+  const id = THEME_ALIASES[themeId] || themeId;
+  return THEME_IDS.includes(id) ? id : DEFAULT_THEME_ID;
 }
 
 export function getTheme(themeId) {
@@ -155,7 +169,7 @@ export function getThemeTunables(themeId, group) {
   return (theme.tunables || []).filter((t) => t.group === group);
 }
 
-// 主题皮肤默认值：切换主题时只应用这些键，保留用户的排版和位置
+// 主题皮肤默认值：切换主题时应用主色与主题微调。
 export function getThemeVisualDefaults(themeId) {
   const theme = getTheme(themeId);
   if (!theme) return { clockPreset: DEFAULT_THEME_ID };
@@ -166,14 +180,14 @@ export function getThemeVisualDefaults(themeId) {
   return values;
 }
 
-// 主题推荐布局：字号、对齐、位置
+// 主题推荐布局：新主题只保留整体位置，构图由 CSS 固定。
 export function getThemeLayoutDefaults(themeId) {
   const theme = getTheme(themeId);
   if (!theme) return {};
-  return { ...theme.layout };
+  return { clockPosition: { ...theme.layout.clockPosition } };
 }
 
-// 完整默认值（皮肤 + 布局），用于“恢复当前主题默认”
+// 完整默认值（皮肤 + 布局），用于“恢复当前主题默认”和切换主题。
 export function getThemeDefaults(themeId) {
   const theme = getTheme(themeId);
   if (!theme) return {};
@@ -181,54 +195,31 @@ export function getThemeDefaults(themeId) {
 }
 
 /**
- * 计算时钟的 className 和 style — ScreensaverView 和设置预览共用
- * 返回: { themeClass, fontClass, alignClass, containerStyle, textStyle }
+ * 计算时钟容器的 className 与定位样式。
+ * 构图完全由主题 CSS 决定，这里只负责主题类、位置和主色。
+ * 返回: { themeClass, containerStyle, textStyle }
  */
 export function getClockStyle(config) {
   const theme = getTheme(config?.clockPreset);
-  const themeId = theme.id;
-
-  const align = config?.clockAlign || theme.layout.clockAlign;
   const pos = config?.clockPosition || theme.layout.clockPosition;
-  const fontId = config?.clockFont || theme.visual.clockFont;
+  const color = config?.clockColor || theme.visual.clockColor;
 
-  const themeClass = `clock-theme-${themeId}`;
-  const fontClass = fontId && fontId !== 'system' ? `font-${fontId}` : '';
-  const alignClass = `clock-align-${align}`;
-
-  // Glass params
-  const glassBlur = config?.glassBlur ?? theme.visual.glassBlur ?? 0;
-  const glassOpacity = config?.glassOpacity ?? theme.visual.glassOpacity ?? 0;
-  const glassRadius = config?.glassRadius ?? theme.visual.glassRadius ?? 0;
-  const glassAlpha = glassOpacity / 100;
-
-  const alignTransform = align === 'left' ? 'translate(0, -50%)'
-    : align === 'right' ? 'translate(-100%, -50%)'
-    : 'translate(-50%, -50%)';
+  const themeClass = `clock-theme-${theme.id}`;
 
   const containerStyle = {
     left: `${pos.x * 100}%`,
     top: `${pos.y * 100}%`,
-    transform: alignTransform,
-    borderRadius: `${glassRadius}px`,
-    '--glass-blur': `${glassBlur}px`,
-    '--glass-bg': `rgba(255, 255, 255, ${glassAlpha})`,
-    '--glass-bg-1': `rgba(255, 255, 255, ${Math.min(1, glassAlpha * 1.5)})`,
-    '--glass-bg-2': `rgba(255, 255, 255, ${glassAlpha * 0.5})`,
-    '--glass-bg-3': `rgba(255, 255, 255, ${Math.min(1, glassAlpha * 1.25)})`,
-    '--glass-bg-4': `rgba(255, 255, 255, ${glassAlpha * 0.25})`,
-    '--glass-radius': `${glassRadius}px`,
+    transform: 'translate(-50%, -50%)',
+    '--text-color': color,
   };
 
-  // 应用主题微调项为 CSS 变量
+  // 预留主题微调项：当前版本全部主题都没有微调项。
   (theme.tunables || []).forEach((t) => {
     const val = config?.[t.key] ?? t.default;
     if (!t.cssVar) return;
     if (t.type === 'toggle') {
       containerStyle[t.cssVar] = val ? '1' : '0';
     } else if (t.unit) {
-      // cssUnit 用于区分“显示单位”和“CSS 单位”：例如不透明度显示 75%，
-      // 但 CSS 里是 calc(75 / 100)，变量本身必须是无单位数值。
       const unit = t.cssUnit ?? t.unit;
       containerStyle[t.cssVar] = `${val}${unit}`;
     } else {
@@ -236,12 +227,9 @@ export function getClockStyle(config) {
     }
   });
 
-  const textStyle = {
-    fontSize: `${config?.clockFontSize || theme.layout.clockFontSize}px`,
-    color: config?.clockColor || theme.visual.clockColor,
+  return {
+    themeClass,
+    containerStyle,
+    textStyle: { color },
   };
-
-  containerStyle['--text-color'] = config?.clockColor || theme.visual.clockColor;
-
-  return { themeClass, fontClass, alignClass, containerStyle, textStyle };
 }

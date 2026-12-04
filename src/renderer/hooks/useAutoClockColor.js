@@ -14,58 +14,28 @@ const CONTRAST_TARGET = 4.5;
 const TONE_HYSTERESIS = 0.35;
 const VIDEO_SAMPLE_INTERVAL_MS = 2500;
 
-function clamp(value, min, max) {
-  return Math.min(max, Math.max(min, value));
-}
-
-function parseHexColor(value, fallback) {
-  if (typeof value !== 'string') return fallback;
-  const hex = value.replace('#', '').trim();
-  if (/^[0-9a-f]{6}$/i.test(hex)) {
-    return [
-      parseInt(hex.slice(0, 2), 16),
-      parseInt(hex.slice(2, 4), 16),
-      parseInt(hex.slice(4, 6), 16),
-    ];
-  }
-  if (/^[0-9a-f]{3}$/i.test(hex)) {
-    return [
-      parseInt(hex[0] + hex[0], 16),
-      parseInt(hex[1] + hex[1], 16),
-      parseInt(hex[2] + hex[2], 16),
-    ];
-  }
-  return fallback;
-}
-
 // 文字实际压在什么背景上：
 // - 透明主题返回 null，直接采样壁纸；
-// - 实底/半透明主题返回面板颜色与不透明度；
-// - 磨砂由 auto 标记，根据最终文字明暗选择白色或黑色玻璃底色。
+// - 纸面主题返回纸张颜色；
+// - 深色主题返回整屏底色与不透明度，近似主题 backdrop 的压暗效果。
 function getPanelModel(config, theme) {
-  // 性能模式会用实底/低透明面板替代毛玻璃，文字实际压在这个面板上。
-  if (config?.performanceMode) {
-    if (theme.id === 'frosted') return { rgb: [22, 26, 34], alpha: 0.62 };
-    if (theme.id === 'solar') return { rgb: [112, 56, 60], alpha: 0.82 };
-  }
-
   switch (theme.id) {
-    case 'paper':
-      return { rgb: parseHexColor(config?.paperTone, [245, 230, 200]), alpha: 1 };
-    case 'noir':
-      return { rgb: [0, 0, 0], alpha: clamp((config?.noirOpacity ?? 75) / 100, 0.2, 1) };
-    case 'ink':
-      return { rgb: [20, 20, 30], alpha: clamp((config?.inkOpacity ?? 50) / 100, 0.1, 1) };
-    case 'frosted':
-      return { auto: true, alpha: clamp((config?.glassOpacity ?? 8) / 100, 0, 0.35) };
-    case 'solar': {
-      // 暖色渐变面板的等效颜色；实际亮度主要由暖色与不透明度决定。
-      const warmth = clamp((config?.solarWarmth ?? 60) / 100, 0, 1);
-      return {
-        rgb: [112 + warmth * 42, 58 + warmth * 18, 68 + warmth * 12],
-        alpha: 0.55,
-      };
-    }
+    case 'riso':
+      return { rgb: [244, 234, 216], alpha: 1 };
+    case 'specimen':
+      return { rgb: [239, 236, 228], alpha: 1 };
+    case 'herbarium':
+      return { rgb: [243, 236, 219], alpha: 1 };
+    case 'scroll':
+      return { rgb: [241, 231, 208], alpha: 1 };
+    case 'cinema':
+      return { rgb: [3, 3, 3], alpha: 0.86 };
+    case 'grid':
+      return { rgb: [7, 11, 17], alpha: 0.55 };
+    case 'horizon':
+      return { rgb: [28, 14, 12], alpha: 0.3 };
+    case 'orbit':
+      return { rgb: [5, 9, 15], alpha: 0.66 };
     default:
       return null;
   }
@@ -198,12 +168,6 @@ export function useAutoClockColor(config, activeSrc, options = {}) {
     filterCss,
     vignetteStrength,
     themeId,
-    config?.glassOpacity,
-    config?.noirOpacity,
-    config?.inkOpacity,
-    config?.paperTone,
-    config?.solarWarmth,
-    config?.performanceMode,
   ]);
 
   // 视频壁纸：定时抽取当前帧，按与图片相同的规则选色。
@@ -252,12 +216,6 @@ export function useAutoClockColor(config, activeSrc, options = {}) {
     filterCss,
     vignetteStrength,
     themeId,
-    config?.glassOpacity,
-    config?.noirOpacity,
-    config?.inkOpacity,
-    config?.paperTone,
-    config?.solarWarmth,
-    config?.performanceMode,
   ]);
 
   return auto;

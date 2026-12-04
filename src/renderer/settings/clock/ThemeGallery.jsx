@@ -5,7 +5,6 @@ import {
   normalizeThemeId,
   getThemeDefaults,
   getThemeLayoutDefaults,
-  getThemeVisualDefaults,
 } from '../../data/clockThemes';
 import ThemeThumb from './ThemeThumb';
 
@@ -21,8 +20,8 @@ export default function ThemeGallery({ config, setMany, setConfig }) {
       : CLOCK_THEMES.filter((t) => t.tier === Number(tierFilter));
 
   const handleSelect = (themeId) => {
-    // 只换皮肤：字体、颜色、玻璃/面板与主题微调，保留字号、对齐和位置。
-    setMany(getThemeVisualDefaults(themeId));
+    // 新主题是整套构图：切换时同时应用主色与推荐位置。
+    setMany(getThemeDefaults(themeId));
   };
 
   const handleApplyLayout = () => {
@@ -38,7 +37,7 @@ export default function ThemeGallery({ config, setMany, setConfig }) {
       {config.themeMigratedTo4 && (
         <div className="theme-migration-note">
           <div>
-            <strong>4.0 主题已精简。</strong> 旧版本的主题已回退到「磨砂」，可在下方重新选择。
+            <strong>4.0 主题已重做。</strong> 旧主题已迁移到新的构图，原来的字号、对齐与字体不再适用，可在下方重新选择。
           </div>
           <button className="theme-migration-dismiss" onClick={() => setConfig('themeMigratedTo4', false)}>
             知道了
@@ -59,18 +58,18 @@ export default function ThemeGallery({ config, setMany, setConfig }) {
           ))}
         </div>
         <div className="theme-filter-actions">
-          <span className="theme-gallery-hint">换主题只换皮肤</span>
+          <span className="theme-gallery-hint">每套主题自带构图</span>
           <button
             className="macos-btn macos-btn-secondary theme-action-btn"
             onClick={handleApplyLayout}
-            title="应用当前主题的字号、对齐与位置，不影响其他设置"
+            title="把当前主题移回推荐位置，不改变颜色与内容"
           >
-            应用推荐布局
+            复位构图
           </button>
           <button
             className="macos-btn clock-btn-quiet theme-action-btn"
             onClick={handleResetTheme}
-            title="恢复当前主题的皮肤与推荐布局"
+            title="恢复当前主题的主色与推荐位置"
           >
             恢复默认
           </button>

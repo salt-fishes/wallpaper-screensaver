@@ -11,17 +11,27 @@ export function shuffleArray(arr) {
   return a;
 }
 
-export function formatTime(date, format24h, showSeconds) {
+// 把时间拆成主数字 / 秒 / 午别，主题可以分别排版。
+export function formatTimeParts(date, format24h, showSeconds) {
   let h = date.getHours();
-  let ampm = '';
+  let suffix = '';
   if (!format24h) {
-    ampm = h >= 12 ? ' PM' : ' AM';
+    suffix = h >= 12 ? 'PM' : 'AM';
     h = h % 12 || 12;
   }
   const hStr = String(h).padStart(2, '0');
   const m = String(date.getMinutes()).padStart(2, '0');
   const s = String(date.getSeconds()).padStart(2, '0');
-  return showSeconds ? `${hStr}:${m}:${s}${ampm}` : `${hStr}:${m}${ampm}`;
+  return {
+    main: `${hStr}:${m}`,
+    seconds: showSeconds ? `:${s}` : '',
+    suffix,
+  };
+}
+
+export function formatTime(date, format24h, showSeconds) {
+  const { main, seconds, suffix } = formatTimeParts(date, format24h, showSeconds);
+  return `${main}${seconds}${suffix ? ` ${suffix}` : ''}`;
 }
 
 export function formatDate(date) {

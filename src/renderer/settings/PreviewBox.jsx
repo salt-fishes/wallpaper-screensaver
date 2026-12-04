@@ -212,12 +212,11 @@ export default function PreviewBox() {
         y: event.clientY,
         cx: pos.x,
         cy: pos.y,
-        align: config?.clockAlign || 'center',
       };
       setDragPos(pos);
       setIsDragging(true);
     },
-    [config?.clockPosition, config?.clockAlign]
+    [config?.clockPosition]
   );
 
   useEffect(() => {

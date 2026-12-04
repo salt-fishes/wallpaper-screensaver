@@ -1,73 +1,41 @@
 import { getTheme, getThemeTunables, normalizeThemeId } from '../../data/clockThemes';
-import { ClockRow, ClockSection, SegmentedRow, SliderRow, ToggleRow, TunableRow } from './ClockControls';
+import { ClockRow, ClockSection, SegmentedRow, ToggleRow, TunableRow } from './ClockControls';
 
-const FONTS = [
-  { value: 'system', label: '系统', family: "'Segoe UI', -apple-system, 'Microsoft YaHei', sans-serif" },
-  { value: 'serif', label: '衬线', family: "Georgia, 'Noto Serif SC', 'SimSun', serif" },
-  { value: 'mono', label: '等宽', family: "'Cascadia Code', Consolas, 'Courier New', monospace" },
-  { value: 'elegant', label: '优雅', family: "'Playfair Display', Georgia, 'Noto Serif SC', serif" },
-  { value: 'condensed', label: '致密', family: "'Arial Narrow', 'Helvetica Neue Condensed', sans-serif" },
-];
-
-export default function TypographyPanel({ config, setConfig }) {
+export default function TypographyPanel({ config, setConfig, setMany }) {
   const theme = getTheme(normalizeThemeId(config.clockPreset));
-  const effectiveFont = config.clockFont || theme.visual.clockFont;
   const typeTunables = getThemeTunables(theme.id, 'type');
 
   return (
     <div className="clock-panel">
-      <ClockSection title="字体" hint="点击卡片即可切换">
-        <div className="font-grid">
-          {FONTS.map((font) => (
-            <button
-              key={font.value}
-              className={`font-card ${effectiveFont === font.value ? 'active' : ''}`}
-              onClick={() => setConfig('clockFont', font.value)}
-            >
-              <span className="font-card-sample" style={{ fontFamily: font.family }}>21:08</span>
-              <span className="font-card-label">{font.label}</span>
-            </button>
-          ))}
+      <ClockSection title="当前主题" hint="构图与字体由主题固定">
+        <ClockRow label={theme.name} hint={theme.desc}>
+          <span className="clock-muted-value">整套构图</span>
+        </ClockRow>
+        <div className="clock-theme-note">
+          每套主题自带字号、字体、对齐与信息分区。换主题时会自动套用该主题的构图；
+          位置仍可在预览中拖动。
         </div>
-      </ClockSection>
-
-      <ClockSection title="排版">
-        <SliderRow
-          label="字号"
-          min={40}
-          max={200}
-          value={config.clockFontSize ?? theme.layout.clockFontSize}
-          onChange={(v) => setConfig('clockFontSize', v)}
-        />
-        <SegmentedRow
-          label="对齐"
-          value={config.clockAlign || theme.layout.clockAlign}
-          options={[
-            { value: 'left', label: '左对齐' },
-            { value: 'center', label: '居中' },
-            { value: 'right', label: '右对齐' },
-          ]}
-          onChange={(v) => setConfig('clockAlign', v)}
-        />
-        {typeTunables.length > 0 && (
-          <div className="clock-tunable-group">
-            <div className="clock-tunable-title">{theme.name} · 排版微调</div>
-            {typeTunables.map((t) => (
-              <TunableRow
-                key={t.key}
-                tunable={t}
-                value={config[t.key]}
-                onChange={(v) => setConfig(t.key, v)}
-              />
-            ))}
-          </div>
-        )}
-        <ClockRow label="位置" hint="在下方预览中拖拽时钟，或在「位置与动效」里使用九宫格">
+        <ClockRow label="位置" hint="在下方预览中拖拽整套构图">
           <span className="clock-muted-value">
             {Math.round((config.clockPosition?.x ?? theme.layout.clockPosition.x) * 100)}% ·{' '}
             {Math.round((config.clockPosition?.y ?? theme.layout.clockPosition.y) * 100)}%
           </span>
         </ClockRow>
+        {typeTunables.map((t) => (
+          <TunableRow
+            key={t.key}
+            tunable={t}
+            value={config[t.key]}
+            onChange={(v) => setConfig(t.key, v)}
+          />
+        ))}
+        {typeTunables.length > 0 && (
+          <ClockRow label="复位">
+            <button className="macos-btn clock-btn-quiet" onClick={() => setMany({ clockPosition: { ...theme.layout.clockPosition } })}>
+              恢复主题位置
+            </button>
+          </ClockRow>
+        )}
       </ClockSection>
 
       <ClockSection title="显示内容">

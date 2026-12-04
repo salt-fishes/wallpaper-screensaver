@@ -25,27 +25,17 @@ const defaultConfig = {
   // 时钟样式
   showTime: true,            // 显示时间数字
   showDate: true,            // 显示日期
-  clockPreset: 'frosted',    // 预设主题：swiss/poster/type/noir/paper/ink/frosted/solar
-  clockAlign: 'center',      // 文本对齐：left/center/right
-  clockFontSize: 116,        // 时钟字号
-  clockColor: '#FAFAF8',    // 时钟颜色
-  clockFormat: '24h',       // 12h/24h
-  showSeconds: true,        // 显示秒数
-  clockFont: 'system',      // 字体：system/serif/mono/elegant/condensed
-  clockPosition: { x: 0.5, y: 0.5 }, // 时钟位置（0~1）
-  glassBlur: 28,            // 毛玻璃模糊强度 (0-50)
-  glassOpacity: 8,          // 毛玻璃背景透明度 (0-30)
-  glassRadius: 28,          // 毛玻璃圆角 (0-48)
-  autoColor: false,         // 智能配色：根据壁纸亮度自动调整时钟颜色
-  performanceMode: false,   // 性能模式：关闭毛玻璃、光晕与 Ken Burns
+  clockPreset: 'orbit',      // 主题：orbit/grid/cinema/horizon/riso/specimen/herbarium/scroll
+  clockColor: '#EAF1FF',     // 主色（时间颜色）
+  clockFormat: '24h',        // 12h/24h
+  showSeconds: true,         // 显示秒数
+  clockPosition: { x: 0.5, y: 0.5 }, // 整套构图位置（0~1）
+  autoColor: false,          // 智能配色：根据背景亮度自动调整时钟颜色
+  performanceMode: false,    // 性能模式：关闭主题动效与 Ken Burns
 
-  // 主题微调（4.0 新增）
-  typeWeight: 300,          // 活字：时间字重
-  typeTracking: -2,         // 活字：时间字距 (px)
-  typeRule: true,           // 活字：日期分隔线
-  solarWarmth: 60,          // 日落：暖色强度 (0-100)
-  solarGlow: 50,            // 日落：柔光强度 (0-100)
-  themeMigratedTo4: false,  // 4.0 一次性主题迁移提示
+  // 主题数据迁移（4.0 构图重做）
+  themeSchema: 1,
+  themeMigratedTo4: false,   // 4.0 一次性主题迁移提示
 
   // 信息展示
   showWeather: false,       // 显示天气
@@ -64,6 +54,12 @@ const defaultConfig = {
 // 旧版本遗留的配置键，启动时清理，避免配置文件长期积累无效字段。
 const STALE_KEYS = [
   'clockStyle',
+  'clockAlign',
+  'clockFont',
+  'clockFontSize',
+  'glassBlur',
+  'glassOpacity',
+  'glassRadius',
   'showClock',
   'showAudioVisualizer',
   'lastVersion',
@@ -78,11 +74,45 @@ const STALE_KEYS = [
   'neonColor',
   'neonIntensity',
   'liquidSheen',
+  'swissWeight',
+  'swissSpacing',
+  'posterCondense',
+  'typeWeight',
+  'typeTracking',
+  'typeRule',
+  'noirOpacity',
+  'paperTone',
+  'inkOpacity',
+  'solarWarmth',
+  'solarGlow',
 ];
 
-// 4.0 保留的 8 个主题；旧主题 ID 不做别名，统一回退到 frosted。
-const VALID_CLOCK_PRESETS = ['swiss', 'poster', 'type', 'noir', 'paper', 'ink', 'frosted', 'solar'];
-const DEFAULT_CLOCK_PRESET = 'frosted';
+// 4.0 的 8 套主题；旧主题按构图迁移，未知 ID 回退到 orbit。
+const VALID_CLOCK_PRESETS = ['orbit', 'grid', 'cinema', 'horizon', 'riso', 'specimen', 'herbarium', 'scroll'];
+const DEFAULT_CLOCK_PRESET = 'orbit';
+const THEME_SCHEMA = 2;
+
+const THEME_MIGRATION = {
+  swiss: { id: 'grid', color: '#F4F1EA' },
+  poster: { id: 'riso', color: '#183C8F' },
+  type: { id: 'specimen', color: '#161616' },
+  noir: { id: 'cinema', color: '#D33A2C' },
+  paper: { id: 'herbarium', color: '#2F3A2A' },
+  ink: { id: 'scroll', color: '#1D1A16' },
+  frosted: { id: 'orbit', color: '#EAF1FF' },
+  solar: { id: 'horizon', color: '#FFF3E2' },
+};
+
+const DEFAULT_THEME_COLORS = {
+  orbit: '#EAF1FF',
+  grid: '#F4F1EA',
+  cinema: '#D33A2C',
+  horizon: '#FFF3E2',
+  riso: '#183C8F',
+  specimen: '#161616',
+  herbarium: '#2F3A2A',
+  scroll: '#1D1A16',
+};
 
 let store = null;
 
@@ -96,10 +126,20 @@ async function initConfig() {
     if (store.has(key)) store.delete(key);
   }
 
-  // 3.x 的主题 ID 在 4.0 中已移除：回退到默认主题，并记录一次性提示。
-  if (!VALID_CLOCK_PRESETS.includes(store.get('clockPreset'))) {
-    store.set('clockPreset', DEFAULT_CLOCK_PRESET);
-    store.set('themeMigratedTo4', true);
+  // 4.0 一次性迁移：旧主题映射到新构图，并重置构图相关的旧值。
+  if (store.get('themeSchema') !== THEME_SCHEMA) {
+    const storedPreset = store.get('clockPreset');
+    if (!VALID_CLOCK_PRESETS.includes(storedPreset)) {
+      const mapped = THEME_MIGRATION[storedPreset] || {
+        id: DEFAULT_CLOCK_PRESET,
+        color: DEFAULT_THEME_COLORS[DEFAULT_CLOCK_PRESET],
+      };
+      store.set('clockPreset', mapped.id);
+      store.set('clockColor', mapped.color);
+      store.set('clockPosition', { x: 0.5, y: 0.5 });
+      store.set('themeMigratedTo4', true);
+    }
+    store.set('themeSchema', THEME_SCHEMA);
   }
 
   return store;

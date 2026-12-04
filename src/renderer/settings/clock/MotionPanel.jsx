@@ -20,17 +20,16 @@ export default function MotionPanel({ config, setConfig, setMany }) {
   const speed = config.kenBurnsSpeed ?? 45;
   const activePreset = !enabled ? 'off' : speed <= 32 ? 'soft' : speed <= 62 ? 'normal' : 'strong';
 
-  const applyPosition = (cell, align) => {
-    setMany({ clockAlign: align, clockPosition: { x: cell.x, y: cell.y } });
+  const applyPosition = (cell) => {
+    setMany({ clockPosition: { x: cell.x, y: cell.y } });
   };
 
   const centerClock = () => {
-    setMany({ clockAlign: 'center', clockPosition: { x: 0.5, y: 0.5 } });
+    setMany({ clockPosition: { x: 0.5, y: 0.5 } });
   };
 
   const useThemePosition = () => {
     setMany({
-      clockAlign: theme.layout.clockAlign,
       clockPosition: { ...theme.layout.clockPosition },
     });
   };
@@ -39,7 +38,7 @@ export default function MotionPanel({ config, setConfig, setMany }) {
     <div className="clock-panel">
       <ClockSection
         title="位置"
-        hint="也可以直接在下方预览中拖拽时钟"
+        hint="整套构图一起移动，也可以直接在下方预览中拖拽"
         action={
           <div className="clock-inline-actions">
             <button className="macos-btn clock-btn-quiet" onClick={useThemePosition}>主题位置</button>
@@ -50,12 +49,12 @@ export default function MotionPanel({ config, setConfig, setMany }) {
         <div className="position-editor">
           <PositionGrid
             position={config.clockPosition}
-            align={config.clockAlign || theme.layout.clockAlign}
+            align="center"
             onChange={applyPosition}
           />
           <div className="position-editor-text">
             <div className="position-editor-title">九宫格定位</div>
-            <p>点击格子会把时钟对齐到对应位置；拖拽预览可自由微调。位置按屏幕比例保存，换分辨率也不会跑偏。</p>
+            <p>点击格子会把整套构图对齐到对应位置；拖拽预览可自由微调。位置按屏幕比例保存，换分辨率也不会跑偏。</p>
           </div>
         </div>
       </ClockSection>

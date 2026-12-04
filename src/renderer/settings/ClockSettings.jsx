@@ -37,7 +37,7 @@ export default function ClockSettings({ config, setConfig, setMany }) {
         <ThemeGallery config={config} setMany={setMany} setConfig={setConfig} />
       )}
       {activeTab === 'type' && (
-        <TypographyPanel config={config} setConfig={setConfig} />
+        <TypographyPanel config={config} setConfig={setConfig} setMany={setMany} />
       )}
       {activeTab === 'color' && (
         <ColorPanel config={config} setConfig={setConfig} />

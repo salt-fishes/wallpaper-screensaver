@@ -1,0 +1,1500 @@
+/* ==========================================================================
+   4.0 时钟主题 — 每套主题是一张完整构图
+   --------------------------------------------------------------------------
+   · 字号统一使用容器查询单位 cqw，缩略图与全屏保持同一比例
+   · 每套主题自行定义 --clock-dim（次级文字）与 --clock-accent（强调色）
+   · 自动配色时 ScreensaverView 会把这两个变量覆盖为选出的黑/白
+   ========================================================================== */
+
+.clock-container {
+  container-type: inline-size;
+}
+
+.clock-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.clock-container.clock-theme-orbit,
+.clock-container.clock-theme-grid,
+.clock-container.clock-theme-cinema,
+.clock-container.clock-theme-horizon,
+.clock-container.clock-theme-riso,
+.clock-container.clock-theme-specimen,
+.clock-container.clock-theme-herbarium,
+.clock-container.clock-theme-scroll {
+  z-index: 1;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 装饰层默认铺满容器；具体主题再改成圆环、竖线或纸框。 */
+.clock-deco,
+.clock-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.clock-grain {
+  display: none;
+}
+
+.clock-kicker,
+.clock-label,
+.clock-footer,
+.clock-mark {
+  position: relative;
+  z-index: 2;
+}
+
+/* 时间的基础结构：主数字 + 秒 + 午别 */
+.clock-time {
+  display: flex;
+  align-items: baseline;
+  width: auto;
+  text-align: inherit;
+  line-height: 1;
+}
+
+.clock-time-main,
+.clock-time-seconds,
+.clock-time-ampm {
+  display: inline-block;
+}
+
+/* 信息组：各主题再决定横排、竖排或表格 */
+.clock-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.clock-info > * {
+  margin-top: 0;
+  font-size: inherit;
+  line-height: inherit;
+  max-width: none;
+  text-align: inherit;
+}
+
+.clock-container .clock-date {
+  width: auto;
+  margin-top: 0;
+  text-align: inherit;
+}
+
+.clock-info .clock-quote {
+  max-width: none;
+  text-align: inherit;
+}
+
+.clock-countdowns {
+  margin-top: 0;
+}
+
+/* ==========================================================================
+   GRID — 瑞士网格 / 深色照片
+   ========================================================================== */
+.theme-backdrop-grid {
+  background:
+    linear-gradient(180deg, rgba(4, 8, 14, 0.66) 0%, rgba(4, 8, 14, 0.32) 42%, rgba(4, 8, 14, 0.72) 100%),
+    radial-gradient(ellipse at 18% 8%, rgba(84, 126, 170, 0.16), transparent 58%);
+}
+
+.clock-theme-grid {
+  width: 85.2%;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto auto 1fr auto;
+  grid-template-areas:
+    "kicker kicker kicker kicker kicker kicker kicker kicker kicker kicker kicker kicker"
+    "time time time time time time time time date date date date"
+    "time time time time time time time time info info info info"
+    "footer footer footer footer footer footer footer footer footer footer footer footer";
+  column-gap: 22px;
+  row-gap: 0;
+  text-align: left;
+  color: #f4f1ea;
+  --clock-dim: #f4f1ea;
+  --clock-accent: #f1b04a;
+}
+
+.clock-theme-grid .clock-deco {
+  background-image:
+    linear-gradient(90deg, rgba(244, 241, 234, 0.1) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      transparent calc(66.666% - 1px),
+      rgba(244, 241, 234, 0.5) calc(66.666% - 1px),
+      rgba(244, 241, 234, 0.5) 66.666%,
+      transparent 66.666%
+    );
+  background-size: calc(100% / 12) 100%, 100% 100%;
+}
+
+.clock-theme-grid .clock-kicker {
+  grid-area: kicker;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 26px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(244, 241, 234, 0.32);
+  font-family: "Segoe UI", "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif;
+  font-size: clamp(10px, 0.67cqw, 18px);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--clock-dim);
+  opacity: 0.7;
+}
+
+.clock-theme-grid .clock-kicker::before {
+  content: "04";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 7px 2px;
+  background: #e8402f;
+  color: #fff;
+  font-size: 0.61cqw;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  flex: none;
+}
+
+.clock-theme-grid .clock-kicker-sub {
+  margin-left: auto;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  opacity: 0.58;
+}
+
+.clock-theme-grid .clock-time {
+  grid-area: time;
+  align-self: center;
+  padding: 38px 0 34px;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif;
+  font-size: 13.7cqw;
+  font-weight: 200;
+  line-height: 0.82;
+  letter-spacing: -0.072em;
+  white-space: nowrap;
+  color: var(--text-color);
+  text-shadow: 0 2px 26px rgba(0, 0, 0, 0.3);
+}
+
+.clock-theme-grid .clock-time-seconds {
+  font-size: 1em;
+}
+
+.clock-theme-grid .clock-time-ampm {
+  margin-left: 0.08em;
+  font-size: 0.3em;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.clock-theme-grid .clock-date {
+  grid-area: date;
+  align-self: end;
+  padding-top: 12px;
+  font-size: clamp(12px, 0.86cqw, 24px);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  line-height: 1.5;
+  color: var(--clock-dim);
+  opacity: 0.86;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+}
+
+.clock-theme-grid .clock-info {
+  grid-area: info;
+  gap: clamp(6px, 0.5cqw, 12px);
+  padding-top: 18px;
+  font-size: clamp(11px, 0.77cqw, 20px);
+  line-height: 1.55;
+  letter-spacing: 0.04em;
+  color: var(--clock-dim);
+  opacity: 0.82;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
+}
+
+.clock-theme-grid .clock-quote {
+  margin: 4px 0 2px;
+  font-family: Georgia, "Times New Roman", "Noto Serif SC", serif;
+  font-size: clamp(13px, 0.92cqw, 24px);
+  font-style: italic;
+  letter-spacing: 0.02em;
+  line-height: 1.45;
+  color: var(--clock-dim);
+  opacity: 0.9;
+}
+
+.clock-theme-grid .clock-countdowns {
+  gap: 2px;
+}
+
+.clock-theme-grid .clock-countdown-item {
+  justify-content: flex-start;
+  font-size: inherit;
+  color: var(--clock-accent);
+  letter-spacing: 0.06em;
+}
+
+.clock-theme-grid .clock-footer {
+  grid-area: footer;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  padding-top: 42px;
+  font-size: clamp(9px, 0.61cqw, 16px);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--clock-dim);
+  opacity: 0.38;
+}
+
+.clock-theme-grid .clock-footer::after {
+  content: "12 COL / 8 PT BASELINE";
+}
+
+/* ==========================================================================
+   CINEMA — 黑底红字 / 片尾字幕
+   ========================================================================== */
+.theme-backdrop-cinema {
+  background:
+    radial-gradient(ellipse at 72% 30%, rgba(92, 28, 64, 0.24), transparent 58%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.93) 100%);
+}
+
+.theme-backdrop-cinema::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.14;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+.theme-backdrop-cinema::before {
+  content: "";
+  position: absolute;
+  inset: 4% 5%;
+  border: 1px solid rgba(240, 237, 229, 0.09);
+}
+
+.clock-theme-cinema {
+  width: 84%;
+  aspect-ratio: 1.866;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  grid-template-rows: auto auto auto 1fr auto;
+  grid-template-areas:
+    "kicker time"
+    "label time"
+    "date time"
+    "info time"
+    "footer footer";
+  column-gap: 5%;
+  row-gap: 0;
+  text-align: left;
+  color: #f0ede5;
+  --clock-dim: #f0ede5;
+  --clock-accent: #d33a2c;
+}
+
+.clock-theme-cinema .clock-deco {
+  inset: auto;
+  left: 0;
+  top: 17%;
+  bottom: 11%;
+  width: 5px;
+  background: var(--clock-accent);
+}
+
+.clock-theme-cinema .clock-kicker {
+  grid-area: kicker;
+  align-self: start;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-family: "Bahnschrift", "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: clamp(30px, 3.47cqw, 72px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--clock-dim);
+}
+
+.clock-theme-cinema .clock-kicker-sub {
+  font-size: 0.22em;
+  font-weight: 500;
+  letter-spacing: 0.36em;
+  opacity: 0.55;
+}
+
+.clock-theme-cinema .clock-label {
+  grid-area: label;
+  display: block;
+  margin-top: 2.8cqw;
+  padding-left: 1.6cqw;
+  font-size: clamp(22px, 2.6cqw, 54px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--clock-dim);
+}
+
+.clock-theme-cinema .clock-label-sub {
+  display: block;
+  margin-top: 0.5cqw;
+  font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+  font-size: 0.34em;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  opacity: 0.58;
+}
+
+.clock-theme-cinema .clock-time {
+  grid-area: time;
+  align-self: start;
+  white-space: nowrap;
+  line-height: 0.78;
+  color: var(--text-color);
+  font-family: "Bahnschrift Condensed", "Bahnschrift", "Arial Narrow", "Segoe UI", sans-serif;
+  text-shadow: none;
+}
+
+.clock-theme-cinema .clock-time-main {
+  font-size: 18cqw;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+}
+
+.clock-theme-cinema .clock-time-seconds {
+  margin-left: 0.35cqw;
+  font-size: 6.45cqw;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  color: var(--clock-dim);
+  opacity: 0.9;
+}
+
+.clock-theme-cinema .clock-time-ampm {
+  margin-left: 0.5cqw;
+  font-size: 2.2cqw;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--clock-dim);
+  opacity: 0.6;
+}
+
+.clock-theme-cinema .clock-date {
+  grid-area: date;
+  margin-top: 1.6cqw;
+  padding: 6px 0 10px 1.6cqw;
+  font-family: "Bahnschrift", "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: clamp(10px, 1.05cqw, 24px);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  color: var(--clock-dim);
+  opacity: 0.72;
+}
+
+.clock-theme-cinema .clock-info {
+  grid-area: info;
+  gap: 7px;
+  padding: 10px 0 0 1.6cqw;
+  font-size: clamp(11px, 0.87cqw, 20px);
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  color: var(--clock-dim);
+  opacity: 0.55;
+}
+
+.clock-theme-cinema .clock-quote {
+  margin: 4px 0;
+  font-family: Georgia, "Times New Roman", "Noto Serif SC", serif;
+  font-size: clamp(14px, 1.18cqw, 28px);
+  font-style: italic;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  color: var(--clock-dim);
+  opacity: 0.92;
+}
+
+.clock-theme-cinema .clock-countdowns {
+  gap: 2px;
+}
+
+.clock-theme-cinema .clock-countdown-item {
+  justify-content: flex-start;
+  font-size: inherit;
+  color: var(--clock-accent);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.clock-theme-cinema .clock-footer {
+  grid-area: footer;
+  align-self: end;
+  margin-top: 3cqw;
+  font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+  font-size: clamp(9px, 0.68cqw, 16px);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--clock-dim);
+  opacity: 0.3;
+}
+
+/* ==========================================================================
+   HORIZON — 太阳圆盘 / 地平线
+   ========================================================================== */
+.theme-backdrop-horizon {
+  background:
+    linear-gradient(180deg, rgba(20, 10, 14, 0.48) 0%, rgba(20, 10, 14, 0.14) 38%, rgba(20, 10, 14, 0.74) 100%);
+}
+
+.clock-theme-horizon {
+  width: 68%;
+  padding: 0;
+  text-align: center;
+  color: #fff3e2;
+  --clock-dim: #fff3e2;
+  --clock-accent: #ffc27e;
+}
+
+.clock-theme-horizon .clock-deco {
+  inset: auto;
+  left: 50%;
+  top: 46%;
+  width: 53cqw;
+  height: 53cqw;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(255, 210, 160, 0.48);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 48%, rgba(255, 202, 140, 0.24) 0%, rgba(255, 160, 95, 0.1) 48%, transparent 70%);
+  box-shadow: 0 0 170px rgba(255, 150, 80, 0.28), inset 0 0 120px rgba(255, 170, 110, 0.13);
+}
+
+.clock-theme-horizon .clock-grain {
+  display: block;
+  inset: auto;
+  left: 50%;
+  top: 46%;
+  width: 48cqw;
+  height: 48cqw;
+  transform: translate(-50%, -50%);
+  border: 1px dashed rgba(255, 214, 170, 0.18);
+  border-radius: 50%;
+}
+
+.clock-theme-horizon .clock-kicker {
+  margin-bottom: 2.2cqw;
+  font-size: clamp(9px, 0.77cqw, 16px);
+  font-weight: 600;
+  letter-spacing: 0.44em;
+  color: var(--clock-dim);
+  opacity: 0.74;
+}
+
+.clock-theme-horizon .clock-time {
+  justify-content: center;
+  font-family: "Palatino Linotype", Palatino, Georgia, "Noto Serif SC", "SimSun", serif;
+  font-size: 14.4cqw;
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: 0.035em;
+  white-space: nowrap;
+  color: var(--text-color);
+  text-shadow: 0 2px 22px rgba(30, 8, 8, 0.62), 0 0 58px rgba(255, 170, 100, 0.22);
+}
+
+.clock-theme-horizon .clock-time-seconds {
+  font-size: 0.55em;
+  opacity: 0.78;
+}
+
+.clock-theme-horizon .clock-time-ampm {
+  margin-left: 0.25em;
+  font-size: 0.28em;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+
+.clock-theme-horizon .clock-date {
+  position: absolute;
+  right: -7%;
+  top: 42%;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  font-size: clamp(11px, 1.05cqw, 22px);
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  white-space: nowrap;
+  color: var(--clock-dim);
+  opacity: 0.85;
+  text-shadow: 0 1px 12px rgba(40, 10, 10, 0.55);
+}
+
+.clock-theme-horizon .clock-info {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 10px 26px;
+  margin-top: 4.2cqw;
+  padding-top: 1.2cqw;
+  border-top: 1px solid rgba(255, 196, 140, 0.46);
+  font-size: clamp(11px, 1.02cqw, 22px);
+  letter-spacing: 0.14em;
+  color: var(--clock-dim);
+  opacity: 0.88;
+  text-shadow: 0 1px 10px rgba(20, 6, 8, 0.66), 0 0 18px rgba(20, 6, 8, 0.4);
+}
+
+.clock-theme-horizon .clock-quote {
+  flex-basis: 100%;
+  margin: 0 0 3px;
+  font-family: Georgia, "Times New Roman", "Noto Serif SC", serif;
+  font-size: clamp(13px, 1.15cqw, 26px);
+  font-style: italic;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  color: var(--clock-dim);
+  opacity: 0.9;
+}
+
+.clock-theme-horizon .clock-countdowns {
+  flex-basis: 100%;
+  flex-direction: row;
+  justify-content: center;
+  gap: 18px;
+}
+
+.clock-theme-horizon .clock-countdown-item {
+  justify-content: center;
+  font-size: inherit;
+  color: var(--clock-accent);
+}
+
+.clock-theme-horizon .clock-footer {
+  margin-top: 5.2cqw;
+  font-size: clamp(8px, 0.69cqw, 15px);
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+  color: var(--clock-dim);
+  opacity: 0.34;
+}
+
+/* ==========================================================================
+   RISO — 双色孔版 / 纸张与错位
+   ========================================================================== */
+.theme-backdrop-riso {
+  background:
+    radial-gradient(ellipse at 78% 18%, rgba(255, 79, 139, 0.16), transparent 54%),
+    linear-gradient(135deg, rgba(16, 18, 22, 0.82), rgba(24, 20, 20, 0.88));
+}
+
+.clock-theme-riso {
+  width: 84%;
+  aspect-ratio: 1.923;
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  grid-template-rows: auto 1fr auto auto;
+  grid-template-areas:
+    "kicker kicker"
+    "time time"
+    "date info"
+    "footer footer";
+  column-gap: 4cqw;
+  row-gap: 0;
+  padding: 3.2cqw 3.4cqw 2.4cqw;
+  text-align: left;
+  background: #f4ead8;
+  color: #183c8f;
+  border: 2px solid #183c8f;
+  box-shadow: 1.1cqw 1.1cqw 0 #ff4f8b;
+  --clock-dim: #183c8f;
+  --clock-accent: #d92f6e;
+}
+
+.clock-theme-riso .clock-deco {
+  inset: auto;
+  right: 3%;
+  top: 13%;
+  width: 29cqw;
+  height: 29cqw;
+  border-radius: 50%;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(255, 79, 139, 0.55) 0 2px, transparent 2px 7px),
+    radial-gradient(circle at 50% 50%, rgba(255, 79, 139, 0.9) 0 42%, transparent 43%);
+}
+
+.clock-theme-riso .clock-kicker {
+  grid-area: kicker;
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  padding-bottom: 1.2cqw;
+  border-bottom: 2px solid #183c8f;
+  font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+  font-size: clamp(9px, 0.8cqw, 18px);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--clock-dim);
+}
+
+.clock-theme-riso .clock-kicker-sub {
+  margin-left: auto;
+  font-weight: 400;
+  opacity: 0.6;
+}
+
+.clock-theme-riso .clock-kicker::before {
+  content: "";
+  width: 1cqw;
+  height: 1cqw;
+  background: #ff4f8b;
+  flex: none;
+}
+
+.clock-theme-riso .clock-time {
+  grid-area: time;
+  align-self: center;
+  font-family: "Arial Narrow", "Bahnschrift Condensed", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  font-size: 17cqw;
+  font-weight: 800;
+  line-height: 0.84;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  color: var(--text-color);
+  text-shadow: 0.45cqw 0.45cqw 0 #ff4f8b;
+}
+
+.clock-theme-riso .clock-time-seconds {
+  font-size: 0.52em;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #ff4f8b;
+  text-shadow: none;
+}
+
+.clock-theme-riso .clock-time-ampm {
+  margin-left: 0.3cqw;
+  font-size: 0.24em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-shadow: none;
+}
+
+.clock-theme-riso .clock-date {
+  grid-area: date;
+  align-self: end;
+  justify-self: start;
+  margin-bottom: 1.4cqw;
+  transform: rotate(-2.5deg);
+  padding: 0.8cqw 1.4cqw 0.9cqw;
+  background: #ff4f8b;
+  color: #fff8ef;
+  font-size: clamp(10px, 0.95cqw, 20px);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  box-shadow: 0.3cqw 0.3cqw 0 rgba(24, 60, 143, 0.25);
+}
+
+.clock-theme-riso .clock-info {
+  grid-area: info;
+  align-self: end;
+  gap: 0.5cqw;
+  font-size: clamp(10px, 0.85cqw, 18px);
+  line-height: 1.55;
+  letter-spacing: 0.04em;
+  color: var(--clock-dim);
+}
+
+.clock-theme-riso .clock-quote {
+  margin: 0.4cqw 0;
+  font-family: Georgia, "Times New Roman", "Noto Serif SC", serif;
+  font-size: clamp(13px, 1.2cqw, 28px);
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--clock-dim);
+}
+
+.clock-theme-riso .clock-countdowns {
+  gap: 2px;
+}
+
+.clock-theme-riso .clock-countdown-item {
+  justify-content: flex-start;
+  font-size: inherit;
+  color: var(--clock-accent);
+  font-weight: 600;
+}
+
+.clock-theme-riso .clock-footer {
+  grid-area: footer;
+  display: flex;
+  justify-content: space-between;
+  gap: 1cqw;
+  margin-top: 1.8cqw;
+  padding-top: 1.2cqw;
+  border-top: 2px solid #183c8f;
+  font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+  font-size: clamp(8px, 0.7cqw, 16px);
+  letter-spacing: 0.16em;
+  color: var(--clock-dim);
+  opacity: 0.72;
+}
+
+.clock-theme-riso .clock-footer::after {
+  content: "02 / 02";
+}
+
+/* ==========================================================================
+   SPECIMEN — 字体样本 / 基线网格
+   ========================================================================== */
+.theme-backdrop-specimen {
+  background:
+    linear-gradient(180deg, rgba(22, 22, 20, 0.78), rgba(30, 30, 26, 0.88));
+}
+
+.clock-theme-specimen {
+  width: 84%;
+  aspect-ratio: 2 / 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto auto auto;
+  grid-template-areas:
+    "kicker"
+    "time"
+    "date"
+    "info"
+    "footer";
+  padding: 3cqw 3.4cqw 2.4cqw;
+  text-align: left;
+  background: #efece4;
+  color: #161616;
+  border: 1px solid rgba(0, 0, 0, 0.28);
+  box-shadow: 0 2.4cqw 6cqw rgba(0, 0, 0, 0.28);
+  --clock-dim: #161616;
+  --clock-accent: #8a2f24;
+}
+
+.clock-theme-specimen .clock-deco {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(22, 22, 22, 0.09) 0,
+    rgba(22, 22, 22, 0.09) 1px,
+    transparent 1px,
+    transparent 1.5cqw
+  );
+}
+
+.clock-theme-specimen .clock-deco::after {
+  content: "Aa";
+  position: absolute;
+  right: 2cqw;
+  top: 8cqw;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 34cqw;
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.08em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(22, 22, 22, 0.13);
+}
+
+.clock-theme-specimen .clock-kicker {
+  grid-area: kicker;
+  display: flex;
+  align-items: baseline;
+  gap: 1.4cqw;
+  padding-bottom: 0.8cqw;
+  border-bottom: 2px solid #161616;
+  font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+  font-size: clamp(9px, 0.76cqw, 17px);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--clock-dim);
+}
+
+.clock-theme-specimen .clock-kicker-sub {
+  margin-left: auto;
+  font-weight: 400;
+  opacity: 0.55;
+}
+
+.clock-theme-specimen .clock-time {
+  grid-area: time;
+  align-self: center;
+  padding: 1.4cqw 0 1.8cqw;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif;
+  font-size: 19cqw;
+  font-weight: 600;
+  line-height: 0.82;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  color: var(--text-color);
+  text-shadow: none;
+}
+
+.clock-theme-specimen .clock-time-seconds {
+  margin-left: 0.1em;
+  font-size: 0.38em;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  opacity: 0.5;
+}
+
+.clock-theme-specimen .clock-time-ampm {
+  margin-left: 0.3em;
+  font-family: "Cascadia Code", "Consolas", monospace;
+  font-size: 0.13em;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  opacity: 0.6;
+}
+
+.clock-theme-specimen .clock-date {
+  grid-area: date;
+  padding: 1cqw 0;
+  border-top: 1px solid rgba(22, 22, 22, 0.65);
+  border-bottom: 1px solid rgba(22, 22, 22, 0.35);
+  font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+  font-size: clamp(9px, 0.82cqw, 18px);
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--clock-dim);
+  opacity: 0.78;
+}
+
+.clock-theme-specimen .clock-date::after {
+  content: "2026 / WINTER";
+  float: right;
+  opacity: 0.55;
+}
+
+.clock-theme-specimen .clock-info {
+  grid-area: info;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.6cqw 2.4cqw;
+  padding-top: 1.4cqw;
+  font-size: clamp(9px, 0.8cqw, 18px);
+  line-height: 1.55;
+  letter-spacing: 0.06em;
+  color: var(--clock-dim);
+  opacity: 0.82;
+}
+
+.clock-theme-specimen .clock-info > *::before {
+  display: block;
+  margin-bottom: 0.3cqw;
+  font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+  font-size: 0.72em;
+  letter-spacing: 0.2em;
+  opacity: 0.5;
+}
+
+.clock-theme-specimen .clock-lunar::before { content: "LUNAR"; }
+.clock-theme-specimen .clock-weather::before { content: "WEATHER"; }
+.clock-theme-specimen .clock-battery::before { content: "POWER"; }
+.clock-theme-specimen .clock-countdowns::before { content: "COUNTDOWN"; }
+
+.clock-theme-specimen .clock-quote {
+  grid-column: 1 / -1;
+  margin-top: 0.4cqw;
+  padding-left: 1cqw;
+  border-left: 2px solid #161616;
+  font-family: Georgia, "Times New Roman", "Noto Serif SC", serif;
+  font-size: clamp(12px, 1.15cqw, 26px);
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--clock-dim);
+}
+
+.clock-theme-specimen .clock-countdowns {
+  gap: 2px;
+}
+
+.clock-theme-specimen .clock-countdown-item {
+  justify-content: flex-start;
+  font-size: inherit;
+  color: var(--clock-accent);
+}
+
+.clock-theme-specimen .clock-footer {
+  grid-area: footer;
+  display: flex;
+  justify-content: space-between;
+  gap: 1cqw;
+  margin-top: 1.2cqw;
+  padding-top: 0.8cqw;
+  border-top: 1px solid rgba(22, 22, 22, 0.5);
+  font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+  font-size: clamp(8px, 0.65cqw, 15px);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--clock-dim);
+  opacity: 0.6;
+}
+
+.clock-theme-specimen .clock-footer::after {
+  content: "042 / 100";
+}
+
+/* ==========================================================================
+   HERBARIUM — 植物标本 / 椭圆纸框
+   ========================================================================== */
+.theme-backdrop-herbarium {
+  background:
+    radial-gradient(ellipse at 50% 38%, rgba(58, 66, 44, 0.28), transparent 62%),
+    linear-gradient(180deg, rgba(18, 20, 14, 0.82), rgba(11, 13, 9, 0.9));
+}
+
+.clock-theme-herbarium {
+  width: 72%;
+  aspect-ratio: 1.754;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3cqw 4cqw;
+  text-align: center;
+  background: #f3ecdb;
+  color: #2f3a2a;
+  box-shadow: 0 2.4cqw 6cqw rgba(0, 0, 0, 0.3);
+  --clock-dim: #2f3a2a;
+  --clock-accent: #7a4a2a;
+}
+
+.clock-theme-herbarium .clock-deco {
+  inset: 2.2cqw;
+  border: 1px solid rgba(47, 58, 42, 0.5);
+  border-radius: 50%;
+}
+
+.clock-theme-herbarium .clock-deco::before {
+  content: "";
+  position: absolute;
+  inset: 0.8cqw;
+  border: 1px solid rgba(47, 58, 42, 0.24);
+  border-radius: 50%;
+}
+
+.clock-theme-herbarium .clock-deco::after {
+  content: "";
+  position: absolute;
+  right: 4cqw;
+  bottom: 2cqw;
+  width: 13cqw;
+  height: 27cqw;
+  opacity: 0.34;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 260'%3E%3Cg fill='none' stroke='%235b6b4a' stroke-width='1.2'%3E%3Cpath d='M62 252V34'/%3E%3Cpath d='M62 62C44 58 30 44 27 24c20 2 33 15 35 38Z'/%3E%3Cpath d='M62 96c18-4 32-18 35-38-20 2-33 15-35 38Z'/%3E%3Cpath d='M62 128C42 124 28 108 26 88c21 2 34 17 36 40Z'/%3E%3Cpath d='M62 160c20-4 34-20 37-40-21 2-35 17-37 40Z'/%3E%3Cpath d='M62 192c-18-4-31-18-34-38 20 2 32 16 34 38Z'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.clock-theme-herbarium .clock-kicker {
+  margin-bottom: 2.4cqw;
+  font-size: clamp(9px, 0.8cqw, 17px);
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  color: var(--clock-dim);
+  opacity: 0.72;
+}
+
+.clock-theme-herbarium .clock-kicker-sub {
+  margin-left: 1.2em;
+  letter-spacing: 0.22em;
+  opacity: 0.55;
+}
+
+.clock-theme-herbarium .clock-time {
+  justify-content: center;
+  font-family: "Palatino Linotype", Palatino, Georgia, "Noto Serif SC", "SimSun", serif;
+  font-size: 12.5cqw;
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--text-color);
+  text-shadow: 0 1px 0 rgba(255, 248, 232, 0.6);
+}
+
+.clock-theme-herbarium .clock-time-seconds {
+  font-size: 0.5em;
+  opacity: 0.62;
+}
+
+.clock-theme-herbarium .clock-time-ampm {
+  margin-left: 0.25em;
+  font-size: 0.28em;
+  letter-spacing: 0.08em;
+  opacity: 0.55;
+}
+
+.clock-theme-herbarium .clock-date {
+  margin-top: 1.4cqw;
+  font-family: Georgia, "Times New Roman", "Noto Serif SC", serif;
+  font-size: clamp(11px, 1.02cqw, 22px);
+  font-style: italic;
+  letter-spacing: 0.1em;
+  color: var(--clock-dim);
+  opacity: 0.7;
+}
+
+.clock-theme-herbarium .clock-info {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.8cqw 2.6cqw;
+  width: 62%;
+  margin-top: 3cqw;
+  padding-top: 1.4cqw;
+  border-top: 1px solid rgba(47, 58, 42, 0.35);
+  font-size: clamp(10px, 0.95cqw, 20px);
+  letter-spacing: 0.1em;
+  color: var(--clock-dim);
+  opacity: 0.8;
+}
+
+.clock-theme-herbarium .clock-quote {
+  flex-basis: 100%;
+  margin-top: 0.5cqw;
+  font-family: Georgia, "Times New Roman", "Noto Serif SC", serif;
+  font-size: clamp(13px, 1.12cqw, 26px);
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--clock-dim);
+}
+
+.clock-theme-herbarium .clock-countdowns {
+  flex-basis: 100%;
+  flex-direction: row;
+  justify-content: center;
+  gap: 1.6cqw;
+}
+
+.clock-theme-herbarium .clock-countdown-item {
+  justify-content: center;
+  font-size: inherit;
+  color: var(--clock-accent);
+}
+
+.clock-theme-herbarium .clock-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3.6cqw;
+  font-size: clamp(8px, 0.65cqw, 15px);
+  letter-spacing: 0.24em;
+  color: var(--clock-dim);
+  opacity: 0.5;
+}
+
+/* ==========================================================================
+   SCROLL — 立轴 / 竖排日期与印章
+   ========================================================================== */
+.theme-backdrop-scroll {
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(120, 76, 48, 0.2), transparent 58%),
+    linear-gradient(180deg, rgba(20, 12, 8, 0.84), rgba(9, 6, 4, 0.92));
+}
+
+.clock-theme-scroll {
+  width: 26%;
+  aspect-ratio: 0.588;
+  padding: 5cqw 3.5cqw;
+  justify-content: flex-start;
+  background: #f1e7d0;
+  color: #1d1a16;
+  box-shadow: 0 1.6cqw 4.4cqw rgba(0, 0, 0, 0.46);
+  --clock-dim: #1d1a16;
+  --clock-accent: #a33a2a;
+}
+
+.clock-theme-scroll .clock-deco::before,
+.clock-theme-scroll .clock-deco::after {
+  content: "";
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  height: 1.8cqw;
+  border-radius: 0.4cqw;
+  background: linear-gradient(180deg, #6b4529 0%, #2a1a10 48%, #5a3a24 100%);
+  box-shadow: 0 0.3cqw 0.8cqw rgba(0, 0, 0, 0.35);
+}
+
+.clock-theme-scroll .clock-deco::before { top: -1.7cqw; }
+.clock-theme-scroll .clock-deco::after { bottom: -1.7cqw; }
+
+.clock-theme-scroll .clock-grain {
+  display: block;
+  inset: auto;
+  left: 50%;
+  top: 12cqw;
+  bottom: 12cqw;
+  width: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(29, 26, 22, 0.12) 18%,
+    rgba(29, 26, 22, 0.12) 82%,
+    transparent
+  );
+}
+
+.clock-theme-scroll .clock-kicker {
+  position: absolute;
+  right: 2.2cqw;
+  top: 4.2cqw;
+  writing-mode: vertical-rl;
+  font-family: "Noto Serif SC", "SimSun", "Songti SC", serif;
+  font-size: clamp(10px, 2.2cqw, 16px);
+  letter-spacing: 0.3em;
+  color: var(--clock-dim);
+  opacity: 0.55;
+}
+
+.clock-theme-scroll .clock-time {
+  margin-top: 10cqw;
+  justify-content: center;
+  font-family: "Palatino Linotype", Palatino, "Noto Serif SC", "SimSun", serif;
+  font-size: 18cqw;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--text-color);
+  padding-bottom: 2cqw;
+  border-bottom: 1px solid rgba(29, 26, 22, 0.38);
+  text-shadow: none;
+}
+
+.clock-theme-scroll .clock-time-seconds {
+  font-size: 0.45em;
+  opacity: 0.6;
+}
+
+.clock-theme-scroll .clock-time-ampm {
+  margin-left: 0.25em;
+  font-size: 0.26em;
+  letter-spacing: 0.08em;
+  opacity: 0.55;
+}
+
+.clock-theme-scroll .clock-date {
+  position: absolute;
+  right: 4.8cqw;
+  top: 34%;
+  writing-mode: vertical-rl;
+  font-family: "Noto Serif SC", "SimSun", "Songti SC", serif;
+  font-size: clamp(10px, 2.4cqw, 18px);
+  letter-spacing: 0.22em;
+  color: var(--clock-dim);
+  opacity: 0.7;
+}
+
+.clock-theme-scroll .clock-info {
+  position: absolute;
+  left: 4.8cqw;
+  right: 4.8cqw;
+  bottom: 10cqw;
+  writing-mode: horizontal-tb;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5cqw;
+  font-family: "Noto Serif SC", "SimSun", "Songti SC", serif;
+  font-size: clamp(10px, 2.4cqw, 18px);
+  line-height: 1.6;
+  letter-spacing: 0.12em;
+  color: var(--clock-dim);
+  opacity: 0.82;
+}
+
+.clock-theme-scroll .clock-weather {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5cqw;
+}
+
+.clock-theme-scroll .clock-quote {
+  font-family: "Noto Serif SC", "SimSun", "Songti SC", serif;
+  font-size: clamp(11px, 2.7cqw, 20px);
+  font-style: normal;
+  line-height: 1.7;
+  color: var(--clock-dim);
+}
+
+.clock-theme-scroll .clock-countdown-item {
+  justify-content: flex-start;
+  font-size: inherit;
+  color: var(--clock-accent);
+}
+
+.clock-theme-scroll .clock-mark {
+  position: absolute;
+  left: 4.2cqw;
+  bottom: 4.8cqw;
+  display: grid;
+  place-items: center;
+  width: 4.4cqw;
+  height: 4.4cqw;
+  background: #a33a2a;
+  color: #f6e9d2;
+  font-family: "Noto Serif SC", "SimSun", serif;
+  font-size: 2.4cqw;
+  line-height: 1;
+  box-shadow: inset 0 0 0 0.18cqw rgba(246, 233, 210, 0.4);
+}
+
+.clock-theme-scroll .clock-footer {
+  position: absolute;
+  right: 4.8cqw;
+  bottom: 4.8cqw;
+  writing-mode: vertical-rl;
+  font-family: "Noto Serif SC", "SimSun", "Songti SC", serif;
+  font-size: clamp(9px, 2cqw, 14px);
+  letter-spacing: 0.3em;
+  color: var(--clock-dim);
+  opacity: 0.5;
+}
+
+/* ==========================================================================
+   ORBIT — 轨道环 / 星图
+   ========================================================================== */
+.theme-backdrop-orbit {
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(36, 58, 94, 0.34), transparent 62%),
+    linear-gradient(180deg, rgba(2, 5, 10, 0.8), rgba(3, 7, 12, 0.66));
+}
+
+.theme-backdrop-orbit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(220, 233, 255, 0.8), transparent 60%),
+    radial-gradient(1px 1px at 82% 12%, rgba(220, 233, 255, 0.6), transparent 60%),
+    radial-gradient(1.2px 1.2px at 68% 76%, rgba(220, 233, 255, 0.55), transparent 60%),
+    radial-gradient(1px 1px at 24% 82%, rgba(220, 233, 255, 0.5), transparent 60%),
+    radial-gradient(1.4px 1.4px at 44% 28%, rgba(220, 233, 255, 0.45), transparent 60%),
+    radial-gradient(1px 1px at 90% 54%, rgba(220, 233, 255, 0.4), transparent 60%);
+}
+
+.clock-theme-orbit {
+  width: 88%;
+  aspect-ratio: 2 / 1;
+  padding: 0;
+  text-align: left;
+  color: #eaf1ff;
+  --clock-dim: #eaf1ff;
+  --clock-accent: #ffcf8a;
+}
+
+.clock-theme-orbit .clock-deco {
+  inset: auto;
+  left: 50%;
+  top: 46%;
+  width: 46cqw;
+  height: 46cqw;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(180, 205, 255, 0.26);
+  border-radius: 50%;
+}
+
+.clock-theme-orbit .clock-deco::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 58cqw;
+  height: 58cqw;
+  transform: translate(-50%, -50%);
+  border: 1px dashed rgba(180, 205, 255, 0.22);
+  border-radius: 50%;
+  animation: orbitSpin 90s linear infinite;
+}
+
+.clock-theme-orbit .clock-deco::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 70cqw;
+  height: 70cqw;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(180, 205, 255, 0.1);
+  border-radius: 50%;
+}
+
+.clock-theme-orbit .clock-grain {
+  display: block;
+  inset: auto;
+  left: calc(50% - 29cqw);
+  top: 46%;
+  width: 1.1cqw;
+  height: 1.1cqw;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #ffcf8a;
+  box-shadow: 0 0 1.4cqw rgba(255, 207, 138, 0.8);
+}
+
+.clock-theme-orbit .clock-kicker {
+  position: absolute;
+  left: 4cqw;
+  top: 3.6cqw;
+  font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+  font-size: clamp(9px, 0.72cqw, 16px);
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  color: var(--clock-dim);
+  opacity: 0.62;
+}
+
+.clock-theme-orbit .clock-kicker-sub {
+  margin-left: 1.6cqw;
+  opacity: 0.55;
+}
+
+.clock-theme-orbit .clock-time {
+  position: absolute;
+  left: 50%;
+  top: 43%;
+  transform: translate(-50%, -50%);
+  justify-content: center;
+  font-family: "Cascadia Code", "Consolas", "Courier New", "Microsoft YaHei", monospace;
+  font-size: 9.5cqw;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--text-color);
+  text-shadow: 0 0 2.4cqw rgba(150, 190, 255, 0.22);
+}
+
+.clock-theme-orbit .clock-time-seconds {
+  font-size: 0.36em;
+  font-weight: 300;
+  opacity: 0.66;
+}
+
+.clock-theme-orbit .clock-time-ampm {
+  margin-left: 0.4cqw;
+  font-size: 0.2em;
+  letter-spacing: 0.12em;
+  opacity: 0.55;
+}
+
+.clock-theme-orbit .clock-date {
+  position: absolute;
+  left: 50%;
+  top: calc(43% + 5.6cqw);
+  transform: translateX(-50%);
+  font-family: "Cascadia Code", "Consolas", "Courier New", "Microsoft YaHei", monospace;
+  font-size: clamp(9px, 0.75cqw, 16px);
+  letter-spacing: 0.3em;
+  white-space: nowrap;
+  color: var(--clock-dim);
+  opacity: 0.55;
+}
+
+.clock-theme-orbit .clock-info {
+  position: absolute;
+  left: 5cqw;
+  right: 5cqw;
+  bottom: 7cqw;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.2cqw 2.4cqw;
+  padding-top: 1.4cqw;
+  border-top: 1px solid rgba(180, 205, 255, 0.22);
+  font-family: "Cascadia Code", "Consolas", "Courier New", "Microsoft YaHei", monospace;
+  font-size: clamp(9px, 0.74cqw, 16px);
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  color: var(--clock-dim);
+  opacity: 0.7;
+}
+
+.clock-theme-orbit .clock-quote {
+  grid-column: 1 / -1;
+  margin-top: 0.3cqw;
+  font-family: Georgia, "Times New Roman", "Noto Serif SC", serif;
+  font-size: clamp(12px, 1.02cqw, 22px);
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--clock-dim);
+  opacity: 0.9;
+}
+
+.clock-theme-orbit .clock-countdowns {
+  gap: 2px;
+}
+
+.clock-theme-orbit .clock-countdown-item {
+  justify-content: flex-start;
+  font-size: inherit;
+  color: var(--clock-accent);
+}
+
+.clock-theme-orbit .clock-footer {
+  position: absolute;
+  left: 5cqw;
+  right: 5cqw;
+  bottom: 2.8cqw;
+  display: flex;
+  justify-content: space-between;
+  gap: 1cqw;
+  font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+  font-size: clamp(8px, 0.62cqw, 14px);
+  letter-spacing: 0.2em;
+  color: var(--clock-dim);
+  opacity: 0.38;
+}
+
+.clock-theme-orbit .clock-footer::after {
+  content: "T+ 00:00:00";
+}
+
+@keyframes orbitSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* ==========================================================================
+   动效降级
+   ========================================================================== */
+.clock-container.performance-mode .clock-deco::before,
+.clock-container.performance-mode .clock-countdown-item.today {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clock-theme-orbit .clock-deco::before,
+  .clock-countdown-item.today {
+    animation: none !important;
+  }
+}

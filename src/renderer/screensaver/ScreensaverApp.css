@@ -190,8 +190,17 @@
   pointer-events: none;
 }
 
+/* 主题整屏底色：位于壁纸与时钟之间，不影响壁纸滤镜与 Ken Burns。 */
+.clock-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
 .clock-container {
   position: absolute;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -208,231 +217,8 @@
   transition: none;
 }
 
-/* ========== Clock Alignment ========== */
-.clock-align-center {
-  align-items: center;
-  text-align: center;
-}
-
-.clock-align-left {
-  align-items: flex-start;
-  text-align: left;
-}
-
-.clock-align-right {
-  align-items: flex-end;
-  text-align: right;
-}
-
-.clock-align-left .clock-time,
-.clock-align-left .clock-date,
-.clock-align-left .clock-lunar,
-.clock-align-left .clock-weather,
-.clock-align-left .clock-quote,
-.clock-align-left .clock-battery {
-  text-align: left;
-}
-
-.clock-align-right .clock-time,
-.clock-align-right .clock-date,
-.clock-align-right .clock-lunar,
-.clock-align-right .clock-weather,
-.clock-align-right .clock-quote,
-.clock-align-right .clock-battery {
-  text-align: right;
-}
-
-.clock-align-left .clock-weather,
-.clock-align-left .clock-battery {
-  justify-content: flex-start;
-}
-
-.clock-align-right .clock-weather,
-.clock-align-right .clock-battery {
-  justify-content: flex-end;
-}
-
-.clock-align-left .info-separator {
-  margin-left: 0;
-}
-
-.clock-align-right .info-separator {
-  margin-right: 0;
-}
-
 /* ========== Clock Themes ========== */
-/* 新增主题只需在此添加 .clock-theme-xxx 类 */
-
-/* ─── 极简组 · 零 GPU ─── */
-
-/* 瑞士：极细字，无背景 */
-.clock-container.clock-theme-swiss {
-  background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border: none;
-  box-shadow: none;
-  padding: 20px 40px;
-}
-.clock-container.clock-theme-swiss .clock-time {
-  font-weight: var(--t-weight, 200);
-  letter-spacing: -0.02em;
-  text-shadow: 0 1px 8px rgba(0,0,0,0.4);
-}
-.clock-container.clock-theme-swiss .clock-date {
-  font-weight: var(--t-weight, 200);
-  font-size: 22px;
-  letter-spacing: var(--t-spacing, 4px);
-  text-transform: uppercase;
-  opacity: 0.7;
-  text-shadow: 0 1px 6px rgba(0,0,0,0.3);
-}
-
-/* 活字：无背景纯排版，细字重 + 宽字距日期 */
-.clock-container.clock-theme-type {
-  background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border: none;
-  box-shadow: none;
-  padding: 20px 44px;
-}
-.clock-container.clock-theme-type .clock-time {
-  font-weight: var(--t-weight, 300);
-  letter-spacing: var(--t-tracking, -2px);
-  line-height: 0.95;
-  font-variant-numeric: tabular-nums;
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35), 0 1px 4px rgba(0, 0, 0, 0.3);
-}
-.clock-container.clock-theme-type .clock-date {
-  font-size: 19px;
-  font-weight: 400;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-  opacity: 0.62;
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: calc(var(--t-rule, 1) * 1px) solid currentColor;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.3);
-}
-
-/* 海报：超大致密字 */
-.clock-container.clock-theme-poster {
-  background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border: none;
-  box-shadow: none;
-  padding: 10px 20px;
-}
-.clock-container.clock-theme-poster .clock-time {
-  font-family: 'Arial Narrow', 'Helvetica Neue Condensed', 'Microsoft YaHei', sans-serif;
-  font-weight: 900;
-  letter-spacing: calc((var(--t-condense, 85) - 100) * 0.002em);
-  line-height: 0.9;
-  text-shadow: 0 2px 12px rgba(0,0,0,0.5);
-}
-.clock-container.clock-theme-poster .clock-date {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  opacity: 0.6;
-}
-
-/* ─── 均衡组 · 低 GPU ─── */
-
-/* 黑色电影：黑色底栏 */
-.clock-container.clock-theme-noir {
-  background: rgba(0, 0, 0, calc(var(--t-bg-opacity, 75) / 100));
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-  padding: 28px 48px;
-  border-radius: 4px;
-}
-.clock-container.clock-theme-noir .clock-time,
-.clock-container.clock-theme-noir .clock-date {
-  text-shadow: 0 0 10px rgba(0,0,0,0.3), 0 1px 3px rgba(0,0,0,0.5);
-}
-
-/* 羊皮纸：温暖纸感 */
-.clock-container.clock-theme-paper {
-  background: var(--t-bg, #F5E6C8);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-  padding: 24px 40px;
-  border-radius: 8px;
-}
-.clock-container.clock-theme-paper .clock-time,
-.clock-container.clock-theme-paper .clock-date {
-  text-shadow: none;
-}
-
-/* 水墨：半透明底，书法衬线 */
-.clock-container.clock-theme-ink {
-  background: rgba(20, 20, 30, calc(var(--t-bg-opacity, 50) / 100));
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
-  padding: 24px 44px;
-  border-radius: 12px;
-}
-.clock-container.clock-theme-ink .clock-time {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  text-shadow: 0 2px 8px rgba(0,0,0,0.4);
-}
-.clock-container.clock-theme-ink .clock-date {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  text-shadow: 0 1px 6px rgba(0,0,0,0.3);
-}
-
-/* ─── 华丽组 · 高 GPU ─── */
-
-/* 磨砂：经典毛玻璃 */
-.clock-container.clock-theme-frosted {
-  background: var(--glass-bg, rgba(255,255,255,0.08));
-  backdrop-filter: blur(var(--glass-blur, 28px)) saturate(1.4);
-  -webkit-backdrop-filter: blur(var(--glass-blur, 28px)) saturate(1.4);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
-}
-
-/* 日落：暖色渐变面板 + 柔光 */
-.clock-container.clock-theme-solar {
-  background:
-    radial-gradient(120% 140% at 82% 16%,
-      rgba(255, 198, 132, calc(var(--t-glow, 50) * 0.0055)),
-      rgba(255, 198, 132, 0) 62%),
-    linear-gradient(135deg,
-      rgba(255, 150, 96, calc(0.14 + var(--t-warmth, 60) * 0.0034)),
-      rgba(158, 76, 108, calc(0.18 + var(--t-warmth, 60) * 0.0018)) 55%,
-      rgba(64, 30, 66, 0.42));
-  backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.35);
-  -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.35);
-  border: 1px solid rgba(255, 214, 172, 0.22);
-  box-shadow:
-    0 18px 60px rgba(30, 8, 20, 0.35),
-    0 0 calc(var(--t-glow, 50) * 0.9px) rgba(255, 168, 110, calc(var(--t-glow, 50) * 0.0045)),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
-}
-.clock-container.clock-theme-solar .clock-time {
-  text-shadow: 0 2px 26px rgba(255, 168, 110, 0.32), 0 1px 3px rgba(0, 0, 0, 0.35);
-}
-.clock-container.clock-theme-solar .clock-date {
-  letter-spacing: 0.22em;
-  opacity: 0.72;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.25);
-}
+/* 主题构图集中在 ClockThemes.css，这里只保留基础排版。 */
 
 /* ========== Clock Text (base) ========== */
 .clock-time {
@@ -443,29 +229,6 @@
   text-align: center;
   width: 100%;
   text-shadow: 0 0 20px rgba(0,0,0,0.5), 0 0 40px rgba(0,0,0,0.3), 0 2px 4px rgba(0,0,0,0.4);
-}
-
-/* Font presets */
-.clock-time.font-serif,
-.clock-date.font-serif {
-  font-family: Georgia, 'Noto Serif SC', 'SimSun', 'Microsoft YaHei', serif;
-}
-
-.clock-time.font-mono,
-.clock-date.font-mono {
-  font-family: 'SF Mono', 'Cascadia Code', 'Consolas', 'Courier New', 'Microsoft YaHei', monospace;
-}
-
-.clock-time.font-elegant,
-.clock-date.font-elegant {
-  font-family: 'Playfair Display', Georgia, 'Noto Serif SC', 'Microsoft YaHei', serif;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-}
-
-.clock-time.font-condensed,
-.clock-date.font-condensed {
-  font-family: 'Arial Narrow', 'Helvetica Neue Condensed', 'Microsoft YaHei', sans-serif;
 }
 
 .clock-date {
@@ -518,13 +281,6 @@
   align-items: center;
   gap: 6px;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-}
-
-.info-separator {
-  width: 40px;
-  height: 1px;
-  background: rgba(255, 255, 255, 0.2);
-  margin: 12px auto 0;
 }
 
 /* ========== Countdown ========== */
@@ -586,15 +342,6 @@
   -webkit-backdrop-filter: none !important;
   animation: none !important;
   box-shadow: none !important;
-}
-
-.clock-container.performance-mode.clock-theme-frosted {
-  background: rgba(22, 26, 34, 0.62);
-}
-
-.clock-container.performance-mode.clock-theme-solar {
-  background: linear-gradient(135deg, rgba(140, 70, 52, 0.82), rgba(74, 36, 72, 0.84));
-  border-color: rgba(255, 214, 172, 0.18);
 }
 
 .clock-container.performance-mode .clock-time,

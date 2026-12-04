@@ -1,42 +1,43 @@
 # 更新记录
 
-## v4.0.0 — 2026-12-03
+## v4.0.0 — 2026-12-04
 
 ### 破坏性变更
 
-- 主题从 12 个精简为 8 个：移除 `mono`（终端）、`outline`（描边）、`brutalist`（粗野）、`aurora`（极光）、`neon`（霓虹）、`liquid`（液态）。
-- 已移除的主题 ID 不做别名映射，旧配置统一回退到 `frosted`（磨砂），并显示一次性迁移提示。
-- 清理旧主题专属配置键：`monoAccent`、`monoBorder`、`outlineWidth`、`outlineGlow`、`brutBorderW`、`brutBorderC`、`auroraSpeed`、`neonColor`、`neonIntensity`、`liquidSheen`。
+- 8 套主题全部重做，旧的居中卡片与毛玻璃皮肤不再保留。
+- 旧主题按构图迁移：`swiss`→`grid`、`poster`→`riso`、`type`→`specimen`、`noir`→`cinema`、`paper`→`herbarium`、`ink`→`scroll`、`frosted`→`orbit`、`solar`→`horizon`；未知 ID 回退到 `orbit`（轨道）。
+- 主题字号、字体、对齐与旧微调键不再生效，启动时清理：`clockAlign`、`clockFont`、`clockFontSize`、`glassBlur`、`glassOpacity`、`glassRadius`、`swissWeight`、`swissSpacing`、`posterCondense`、`typeWeight`、`typeTracking`、`typeRule`、`noirOpacity`、`paperTone`、`inkOpacity`、`solarWarmth`、`solarGlow`。
+- 新增 `themeSchema: 2` 一次性迁移；旧配置会重置位置到居中，并显示主题迁移提示。
 
 ### 新增
 
-- 8 个精品主题：保留瑞士、海报、黑色电影、羊皮纸、水墨、磨砂；新增活字（`type`）与日落（`solar`）。
+- 8 套完整构图主题：轨道（`orbit`）、网格（`grid`）、片头（`cinema`）、地平线（`horizon`）、孔版（`riso`）、字范（`specimen`）、标本（`herbarium`）、卷轴（`scroll`）。
+- 共享 `ClockFace` 组件：主题只写 CSS，通过 `grid-template-areas` 或绝对定位重新组织时间、日期、农历、天气、座右铭与倒计时。
+- 主题 CSS 使用容器查询单位 `cqw`，缩略图在 1920×1080 舞台上渲染后整体缩放，与全屏字号、间距、构图一致。
 - 时钟设置改为 4 段标签页：主题 / 排版 / 颜色与背景 / 位置与动效。
-- 主题卡片使用真实字体、颜色、玻璃/面板 CSS 渲染，并支持按极简 / 均衡 / 华丽筛选。
-- 性能模式：关闭毛玻璃、柔光与 Ken Burns，适合低端 GPU / 远程桌面。
+- 主题卡片使用真实 `ClockFace` 与主题 CSS 渲染，可按极简 / 均衡 / 华丽筛选。
+- 性能模式：关闭轨道环动效与 Ken Burns，适合低端 GPU / 远程桌面。
 - 设置页“全屏预览”，通过 `preview:start` IPC 直接打开真实屏保。
-- 主题数据结构拆分为 `visual`（皮肤）与 `layout`（推荐排版）；新增 `getThemeVisualDefaults` / `getThemeLayoutDefaults`。
-- 新增配置项：`performanceMode`、`typeWeight`、`typeTracking`、`typeRule`、`solarWarmth`、`solarGlow`、`themeMigratedTo4`。
-- 支持 `prefers-reduced-motion`，系统开启“减少动态效果”时关闭 Ken Burns 与转场。
-- 设置窗口从 800×600 扩大到 920×760，并按屏幕工作区自动收缩。
 - 关于页新增“检查更新”：读取 GitHub Releases 最新版本，发现新版本可直接打开发布页；项目地址改为可点击的 GitHub 链接，不展示个人邮箱。
+- 支持 `prefers-reduced-motion`，系统开启“减少动态效果”时关闭轨道环旋转、倒计时脉冲、Ken Burns 与转场。
+- 设置窗口从 800×600 扩大到 920×760，并按屏幕工作区自动收缩。
 
 ### 修复
 
-- 修复黑色电影 / 水墨的底栏不透明度被当成百分比（75% → 0.75%）导致背景几乎透明的问题。
-- 修复智能配色只采样原始壁纸、忽略主题面板/滤镜/缩放模式的问题。
-- 修复磨砂主题自动配色时玻璃底色过渡卡住、无法从白底切换为黑底的问题。
+- 修复智能配色只采样原始壁纸、忽略主题底色/滤镜/缩放模式的问题。
+- 修复主题缩略图使用简化假数据、与真实屏保字号和构图不一致的问题。
+- 修复旧主题迁移后遗留字号、对齐、毛玻璃参数，导致新构图偏移或变形的问题。
+- 修复底部预览隐藏后内容区仍保留空白高度的问题。
 
 ### 改进
 
-- 切换主题只应用皮肤，保留用户调好的字号、对齐和位置；需要主题排版时点“应用推荐布局”。
-- 主题微调项按类型归入排版 / 颜色 / 面板分组，不再堆在主题卡片下方。
-- 字体选项补充“致密体”；排版页显示 5 种字体的真实示例。
+- 切换主题会套用该主题的完整构图与主色；整套构图仍可拖动，字号、字体、对齐由主题固定。
+- 主题微调暂时收起，后续围绕新主题重新设计字重、间距与材质参数。
 - 预览区改为横向布局：左侧实时预览，右侧显示当前主题、GPU 分档与全屏预览按钮。
 - 底部实时预览只在壁纸源 / 视频设置 / 滤镜 / 时钟样式页显示；闲置时间、信息展示与通用页隐藏预览，内容区获得完整高度。
 - 智能配色重写：
   - 按实测的时钟包围盒采样，不再使用固定 30%×25% 屏幕区域。
-  - 把羊皮纸、黑色电影、水墨、磨砂、日落的面板颜色与不透明度合成到采样背景。
+  - 纸面主题按纸张颜色、深色主题按整屏底色与不透明度合成采样背景。
   - 感知壁纸滤镜（暗化、反色、高对比等）和 cover/contain/stretch 缩放模式。
   - 使用 WCAG 相对亮度与 10/50/90 分位数做对比度选色，低对比时自动加强文字阴影。
   - 视频壁纸每 2.5 秒抽帧采样，智能配色不再对视频失效。

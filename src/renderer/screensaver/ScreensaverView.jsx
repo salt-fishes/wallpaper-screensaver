@@ -1,15 +1,12 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { getClockStyle } from '../data/clockThemes';
+import { getClockStyle, getTheme, normalizeThemeId } from '../data/clockThemes';
 import { getFilterStyle } from '../data/filters';
 import { useAutoClockColor } from '../hooks/useAutoClockColor';
 import { useScreensaverInfo } from '../hooks/useScreensaverInfo';
-import {
-  calcCountdown,
-  formatDate,
-  formatTime,
-  getLunarInfo,
-} from './screensaverUtils';
+import { calcCountdown, getLunarInfo } from './screensaverUtils';
+import ClockFace from './ClockFace';
 import './ScreensaverApp.css';
+import './ClockThemes.css';
 
 /**
  * 屏保场景：壁纸层 + 时钟层。
@@ -91,8 +88,6 @@ export default function ScreensaverView({
   }, [
     config?.autoColor,
     dragging,
-    config?.clockFontSize,
-    config?.clockAlign,
     config?.clockFormat,
     config?.showSeconds,
     config?.showTime,
@@ -109,37 +104,28 @@ export default function ScreensaverView({
     positionOverride?.y,
   ]);
 
-  const { themeClass, fontClass, alignClass, containerStyle, textStyle } = getClockStyle(config);
+  const { themeClass, containerStyle, textStyle } = getClockStyle(config);
+  const themeId = normalizeThemeId(config?.clockPreset);
+  const theme = getTheme(themeId);
   const { className: filterClass, style: filterStyle } = getFilterStyle(config);
 
   const effectiveColor =
     config?.autoColor && auto?.color ? auto.color : config?.clockColor || '#FFFFFF';
-  const glassIsDark = config?.autoColor ? auto?.tone !== 'dark' : true;
   const autoTone = config?.autoColor && auto ? auto.tone : undefined;
 
   const finalContainerStyle = { ...containerStyle };
   const finalTextStyle = { ...textStyle, color: effectiveColor };
 
   if (positionOverride) {
-    const align = config?.clockAlign || 'center';
     finalContainerStyle.left = `${positionOverride.x * 100}%`;
     finalContainerStyle.top = `${positionOverride.y * 100}%`;
-    finalContainerStyle.transform =
-      align === 'left'
-        ? 'translate(0, -50%)'
-        : align === 'right'
-          ? 'translate(-100%, -50%)'
-          : 'translate(-50%, -50%)';
+    finalContainerStyle.transform = 'translate(-50%, -50%)';
   }
 
   if (config?.autoColor) {
-    const alpha = (config?.glassOpacity ?? 8) / 100;
-    const rgb = glassIsDark ? '255, 255, 255' : '0, 0, 0';
-    finalContainerStyle['--glass-bg'] = `rgba(${rgb}, ${alpha})`;
-    finalContainerStyle['--glass-bg-1'] = `rgba(${rgb}, ${Math.min(1, alpha * 1.5)})`;
-    finalContainerStyle['--glass-bg-2'] = `rgba(${rgb}, ${alpha * 0.5})`;
-    finalContainerStyle['--glass-bg-3'] = `rgba(${rgb}, ${Math.min(1, alpha * 1.25)})`;
-    finalContainerStyle['--glass-bg-4'] = `rgba(${rgb}, ${alpha * 0.25})`;
+    // 自动配色时，次级文字跟随选出的黑/白；主题强调色保留，
+    // 让片头的红轨、网格的琥珀倒计时等设计特征不会消失。
+    finalContainerStyle['--clock-dim'] = effectiveColor;
   }
 
   const transitionClass =
@@ -178,12 +164,6 @@ export default function ScreensaverView({
           .sort((a, b) => a.days - b.days)
           .slice(0, 3)
       : [];
-  const hasInfoBelow =
-    config?.showLunar ||
-    config?.showWeather ||
-    config?.showQuote ||
-    config?.showBattery ||
-    config?.showCountdown;
   const currentVideoSrc = currentFile?.type === 'video' ? currentFile.src || '' : '';
 
   return (
@@ -231,74 +211,26 @@ export default function ScreensaverView({
       </div>
 
       <div className="clock-layer" ref={layerRef}>
-        <div
-          ref={clockRef}
-          className={`clock-container ${dragging ? 'dragging' : ''} ${config?.performanceMode ? 'performance-mode' : ''} ${config?.autoColor && auto?.scrim ? 'auto-scrim' : ''} ${config?.autoColor && auto?.opaque ? 'auto-no-shadow' : ''} ${themeClass} ${alignClass}`}
-          data-auto-tone={autoTone}
+        <div className={`clock-backdrop theme-backdrop-${themeId}`} aria-hidden="true" />
+        <ClockFace
+          theme={theme}
+          themeClass={themeClass}
+          config={config}
+          time={time}
+          weather={weather}
+          quote={quote}
+          battery={battery}
+          lunarInfo={lunarInfo}
+          countdowns={countdowns}
+          color={effectiveColor}
+          textStyle={finalTextStyle}
           style={finalContainerStyle}
+          className={`${config?.performanceMode ? 'performance-mode' : ''} ${config?.autoColor && auto?.scrim ? 'auto-scrim' : ''} ${config?.autoColor && auto?.opaque ? 'auto-no-shadow' : ''}`.trim()}
+          clockRef={clockRef}
           onMouseDown={onClockMouseDown}
-        >
-          {config?.showTime !== false && (
-            <div className={`clock-time ${fontClass}`} style={finalTextStyle}>
-              {formatTime(time, config?.clockFormat !== '12h', config?.showSeconds !== false)}
-            </div>
-          )}
-          {config?.showDate && (
-            <div className={`clock-date ${fontClass}`} style={{ color: effectiveColor }}>
-              {formatDate(time)}
-            </div>
-          )}
-          {config?.showLunar && lunarInfo && (
-            <div className="clock-lunar" style={{ color: effectiveColor }}>
-              {lunarInfo}
-            </div>
-          )}
-          {config?.showWeather && weather && (
-            <div className="clock-weather" style={{ color: effectiveColor }}>
-              <span>{weather.icon}</span>
-              <span>{weather.temp}°C</span>
-              <span>{weather.city}</span>
-            </div>
-          )}
-          {hasInfoBelow && (config?.showQuote || config?.showBattery) && (
-            <div className="info-separator" />
-          )}
-          {config?.showQuote && quote && (
-            <div className="clock-quote" style={{ color: effectiveColor }}>
-              "{quote}"
-            </div>
-          )}
-          {config?.showBattery && battery && (
-            <div className="clock-battery" style={{ color: effectiveColor }}>
-              <span>{battery.charging ? '⚡' : '🔋'}</span>
-              <span>{battery.level}%</span>
-            </div>
-          )}
-          {countdowns.length > 0 && (
-            <div className="clock-countdowns">
-              {countdowns.map((item, index) => (
-                <div
-                  key={index}
-                  className={`clock-countdown-item ${item.days === 0 ? 'today' : ''}`}
-                  style={{
-                    color: config?.autoColor
-                      ? effectiveColor
-                      : item.color || config?.clockColor || '#FFFFFF',
-                  }}
-                >
-                  <span className="clock-countdown-name">{item.name}</span>
-                  <span className="clock-countdown-days">
-                    {item.days === 0
-                      ? '就是今天'
-                      : item.days > 0
-                        ? `还有 ${item.days} 天`
-                        : `已过 ${Math.abs(item.days)} 天`}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+          dragging={dragging}
+          dataAutoTone={autoTone}
+        />
       </div>
     </>
   );
