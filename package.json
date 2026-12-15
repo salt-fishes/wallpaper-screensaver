@@ -1,9 +1,8 @@
 {
   "name": "wallpaper-screensaver",
-  "version": "4.0.1",
+  "version": "4.0.2",
   "private": true,
   "description": "Wallpaper Screensaver - 闲置时全屏展示壁纸与数字时钟",
-  "main": "main.js",
   "author": "salt-fishes",
   "license": "GPL-3.0",
   "homepage": "https://github.com/salt-fishes/wallpaper-screensaver",
@@ -20,27 +19,25 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "electron:dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron .\"",
-    "electron:build": "vite build && node bump-version.js && electron-builder",
-    "package:dir": "vite build && electron-builder --dir"
+    "app:dev": "go tool mygo dev",
+    "app:generate": "go tool mygo generate",
+    "app:build": "go tool mygo build",
+    "app:release": "node bump-version.js && go tool mygo build"
   },
   "keywords": [
     "wallpaper",
     "screensaver",
     "clock",
-    "electron"
+    "mygo"
   ],
   "dependencies": {
-    "electron-store": "^11.0.2"
+    "mygo-runtime": "^1.0.0-beta.13"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.0.2",
-    "concurrently": "^10.0.3",
-    "electron-builder": "^26.15.3",
     "lunar-javascript": "^1.7.7",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "vite": "^8.0.16",
-    "wait-on": "^9.0.10"
+    "vite": "^8.0.16"
   }
 }

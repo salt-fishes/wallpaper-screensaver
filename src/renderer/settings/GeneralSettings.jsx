@@ -1,10 +1,20 @@
 import { useState, useEffect } from 'react';
+import { desktop } from '../desktop';
 
 const GITHUB_URL = 'https://github.com/salt-fishes/wallpaper-screensaver';
 const RELEASES_URL = `${GITHUB_URL}/releases`;
 
 // 过去的版本记录保持原样；以后每次发版时在数组顶部追加新版本。
 const CHANGELOG = [
+  {
+    version: '4.0.2',
+    items: [
+      { type: 'breaking', text: '桌面外壳从 Electron 完整迁移到 MyGo（Go + 系统 WebView2），安装包体积约 4 MB；Windows 10 需安装 WebView2 Runtime，托盘改为单击打开设置、右键显示菜单' },
+      { type: 'feature', text: '首次启动自动导入旧 Electron 配置并迁移主题；自动清理旧版开机自启项与旧安装残留' },
+      { type: 'improve', text: '8 套主题移除整屏压暗底色与纸面填充，壁纸不再被遮挡；孔版、字范、标本、卷轴改用纸色文字与透明线框' },
+      { type: 'improve', text: '智能配色直接按壁纸实际亮度计算；升级时自动把纸面主题旧深色默认主色迁移为纸色，自定义主色保持不变' },
+    ],
+  },
   {
     version: '4.0.1',
     items: [
@@ -144,7 +154,7 @@ export default function GeneralSettings({ config, setConfig }) {
   const [updateState, setUpdateState] = useState({ status: 'idle' });
 
   useEffect(() => {
-    window.electronAPI?.getVersion?.().then((v) => {
+    desktop.getVersion().then((v) => {
       if (v) setAppVersion(v);
     }).catch(() => {});
   }, []);
@@ -155,7 +165,7 @@ export default function GeneralSettings({ config, setConfig }) {
 
   const openExternal = (url) => {
     try {
-      window.electronAPI?.openExternal?.(url)?.catch?.(() => {});
+      desktop.openExternal(url).catch(() => {});
     } catch {
       // 忽略打开浏览器失败，页面内仍可手动复制链接。
     }
@@ -166,7 +176,7 @@ export default function GeneralSettings({ config, setConfig }) {
 
     setUpdateState({ status: 'checking' });
     try {
-      const result = await window.electronAPI?.checkUpdate?.();
+      const result = await desktop.checkUpdate();
       if (!result) {
         setUpdateState({ status: 'error', message: '当前环境不支持检查更新' });
         return;

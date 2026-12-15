@@ -1,5 +1,6 @@
 import { getTheme, normalizeThemeId } from '../../data/clockThemes';
 import PositionGrid from './PositionGrid';
+import { desktop } from '../../desktop';
 import { ClockRow, ClockSection, SegmentedRow, SliderRow, ToggleRow } from './ClockControls';
 
 const KB_PRESETS = [
@@ -112,7 +113,7 @@ export default function MotionPanel({ config, setConfig, setMany }) {
           onChange={(v) => setConfig('performanceMode', v)}
         />
         <ClockRow label="全屏预览" hint="按当前设置立即进入屏保；移动鼠标或按任意键退出">
-          <button className="macos-btn macos-btn-primary" onClick={() => window.electronAPI?.startPreview?.()}>
+          <button className="macos-btn macos-btn-primary" onClick={() => desktop.startPreview()}>
             打开全屏预览
           </button>
         </ClockRow>

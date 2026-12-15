@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useConfig } from '../hooks/useConfig';
 import ScreensaverView from './ScreensaverView';
 import { genKenBurns, shuffleArray } from './screensaverUtils';
+import { desktop } from '../desktop';
 
 export default function ScreensaverApp() {
   const { config } = useConfig();
@@ -52,7 +53,7 @@ export default function ScreensaverApp() {
 
     async function scan() {
       try {
-        const result = await window.electronAPI.wallpaper.scan();
+        const result = await desktop.wallpaper.scan();
         if (cancelled || !Array.isArray(result) || result.length === 0) return;
 
         const shuffled = shuffleArray(result);
@@ -92,13 +93,13 @@ export default function ScreensaverApp() {
       const dx = event.clientX - lastMousePos.current.x;
       const dy = event.clientY - lastMousePos.current.y;
       if (Math.sqrt(dx * dx + dy * dy) > 5) {
-        window.electronAPI.sendUserActivity();
+        desktop.sendUserActivity();
       }
       lastMousePos.current = { x: event.clientX, y: event.clientY };
     };
 
     const handleKeyDown = () => {
-      window.electronAPI.sendUserActivity();
+      desktop.sendUserActivity();
     };
 
     window.addEventListener('mousemove', handleMouseMove);

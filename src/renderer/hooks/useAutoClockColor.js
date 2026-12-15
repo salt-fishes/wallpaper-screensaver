@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { getTheme, normalizeThemeId } from '../data/clockThemes';
 import { getVignetteStrength, getWallpaperFilterCss } from '../data/filters';
 import {
   analyzeImageBrightness,
@@ -14,56 +13,11 @@ const CONTRAST_TARGET = 4.5;
 const TONE_HYSTERESIS = 0.35;
 const VIDEO_SAMPLE_INTERVAL_MS = 2500;
 
-// 文字实际压在什么背景上：
-// - 透明主题返回 null，直接采样壁纸；
-// - 纸面主题返回纸张颜色；
-// - 深色主题返回整屏底色与不透明度，近似主题 backdrop 的压暗效果。
-function getPanelModel(config, theme) {
-  switch (theme.id) {
-    case 'riso':
-      return { rgb: [244, 234, 216], alpha: 1 };
-    case 'specimen':
-      return { rgb: [239, 236, 228], alpha: 1 };
-    case 'herbarium':
-      return { rgb: [243, 236, 219], alpha: 1 };
-    case 'scroll':
-      return { rgb: [241, 231, 208], alpha: 1 };
-    case 'cinema':
-      return { rgb: [3, 3, 3], alpha: 0.86 };
-    case 'grid':
-      return { rgb: [7, 11, 17], alpha: 0.55 };
-    case 'horizon':
-      return { rgb: [28, 14, 12], alpha: 0.3 };
-    case 'orbit':
-      return { rgb: [5, 9, 15], alpha: 0.66 };
-    default:
-      return null;
-  }
-}
-
-function evaluateCandidate(candidate, panel, stats) {
-  const blend = (rgb) => {
-    if (!panel) return rgb;
-    if (panel.auto) {
-      const base = candidate.tone === 'light' ? 255 : 0;
-      const alpha = panel.alpha;
-      return [
-        base * alpha + rgb[0] * (1 - alpha),
-        base * alpha + rgb[1] * (1 - alpha),
-        base * alpha + rgb[2] * (1 - alpha),
-      ];
-    }
-    const alpha = panel.alpha;
-    return [
-      panel.rgb[0] * alpha + rgb[0] * (1 - alpha),
-      panel.rgb[1] * alpha + rgb[1] * (1 - alpha),
-      panel.rgb[2] * alpha + rgb[2] * (1 - alpha),
-    ];
-  };
-
-  // 浅色文字怕亮背景，深色文字怕暗背景；用对应方向的分位数做最坏情况。
-  const worstRgb = blend(candidate.tone === 'light' ? stats.p90Rgb : stats.p10Rgb);
-  const meanRgb = blend(stats.p50Rgb);
+// 4.0.2 起所有主题都不再铺整屏底色或纸面，文字直接压在壁纸上，
+// 因此自动配色只需要按壁纸本身的最坏情况亮度选色。
+function evaluateCandidate(candidate, stats) {
+  const worstRgb = candidate.tone === 'light' ? stats.p90Rgb : stats.p10Rgb;
+  const meanRgb = stats.p50Rgb;
   const worstLuminance = relativeLuminance(worstRgb[0], worstRgb[1], worstRgb[2]);
   const meanLuminance = relativeLuminance(meanRgb[0], meanRgb[1], meanRgb[2]);
 
@@ -71,15 +25,12 @@ function evaluateCandidate(candidate, panel, stats) {
     ...candidate,
     contrast: contrastRatio(candidate.luminance, worstLuminance),
     meanContrast: contrastRatio(candidate.luminance, meanLuminance),
-    opaque: !!panel && !panel.auto && panel.alpha >= 0.99,
   };
 }
 
-function chooseTextColor(stats, config, themeId, lastTone) {
-  const theme = getTheme(themeId);
-  const panel = getPanelModel(config, theme);
-  const light = evaluateCandidate(LIGHT_TEXT, panel, stats);
-  const dark = evaluateCandidate(DARK_TEXT, panel, stats);
+function chooseTextColor(stats, lastTone) {
+  const light = evaluateCandidate(LIGHT_TEXT, stats);
+  const dark = evaluateCandidate(DARK_TEXT, stats);
 
   const preferred = lastTone === 'dark' ? dark : light;
   const other = preferred === light ? dark : light;
@@ -93,7 +44,6 @@ function chooseTextColor(stats, config, themeId, lastTone) {
     contrast: best.contrast,
     meanContrast: best.meanContrast,
     scrim: best.contrast < CONTRAST_TARGET,
-    opaque: best.opaque,
   };
 }
 
@@ -108,7 +58,6 @@ export function useAutoClockColor(config, activeSrc, options = {}) {
   const lastTone = useRef('light');
 
   const autoColor = !!config?.autoColor;
-  const themeId = normalizeThemeId(config?.clockPreset);
   const filterCss = getWallpaperFilterCss(config);
   const vignetteStrength = getVignetteStrength(config);
   const fit = config?.imageFit || 'cover';
@@ -145,7 +94,7 @@ export function useAutoClockColor(config, activeSrc, options = {}) {
     })
       .then((stats) => {
         if (cancelled) return;
-        setAuto(stats ? chooseTextColor(stats, config, themeId, lastTone) : null);
+        setAuto(stats ? chooseTextColor(stats, lastTone) : null);
       })
       .catch(() => {
         if (!cancelled) setAuto(null);
@@ -167,7 +116,6 @@ export function useAutoClockColor(config, activeSrc, options = {}) {
     fit,
     filterCss,
     vignetteStrength,
-    themeId,
   ]);
 
   // 视频壁纸：定时抽取当前帧，按与图片相同的规则选色。
@@ -192,7 +140,7 @@ export function useAutoClockColor(config, activeSrc, options = {}) {
         vignetteStrength,
       });
       if (stats) {
-        setAuto(chooseTextColor(stats, config, themeId, lastTone));
+        setAuto(chooseTextColor(stats, lastTone));
       }
     };
 
@@ -215,7 +163,6 @@ export function useAutoClockColor(config, activeSrc, options = {}) {
     viewportHeight,
     filterCss,
     vignetteStrength,
-    themeId,
   ]);
 
   return auto;

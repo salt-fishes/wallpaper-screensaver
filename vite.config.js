@@ -3,11 +3,11 @@ import react from '@vitejs/plugin-react';
 
 const PRODUCTION_CSP = [
   "default-src 'self'",
-  "img-src 'self' data: wallpaper:",
-  "media-src 'self' wallpaper:",
+  "img-src 'self' data: http://wallpaper.localhost wallpaper:",
+  "media-src 'self' http://wallpaper.localhost wallpaper:",
   "style-src 'self' 'unsafe-inline'",
   "script-src 'self'",
-  "connect-src https://wttr.in",
+  "connect-src 'self' https://wttr.in http://wallpaper.localhost",
   "font-src 'self' data:",
   "object-src 'none'",
   "base-uri 'none'",
@@ -37,7 +37,7 @@ export default defineConfig({
     outDir: 'dist',
   },
   server: {
-    port: 5173,
+    port: 5174,
     strictPort: true,
   },
 });

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useConfig } from '../hooks/useConfig';
 import ScreensaverView from '../screensaver/ScreensaverView';
 import { genKenBurns } from '../screensaver/screensaverUtils';
+import { desktop } from '../desktop';
 
 const PREVIEW_MAX_INTERVAL_SECONDS = 8;
 
@@ -61,7 +62,7 @@ export default function PreviewBox() {
 
     async function scan() {
       try {
-        const result = await window.electronAPI.wallpaper.scan();
+        const result = await desktop.wallpaper.scan();
         if (cancelled || requestId !== scanRequestRef.current) return;
 
         if (!Array.isArray(result) || result.length === 0) {
@@ -111,8 +112,8 @@ export default function PreviewBox() {
 
   // Get screen size
   useEffect(() => {
-    window.electronAPI
-      ?.getScreenSize?.()
+    desktop
+      .getScreenSize()
       .then((info) => {
         if (info?.width && info?.height) {
           setScreenSize({ width: info.width, height: info.height, ratio: info.width / info.height });

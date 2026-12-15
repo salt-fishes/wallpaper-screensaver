@@ -1,13 +1,15 @@
+import { desktop } from '../desktop';
+
 export default function WelcomeDialog({ config, setConfig, setMany }) {
   const handleSelectFolder = async () => {
-    const result = await window.electronAPI.dialog.openFolder();
+    const result = await desktop.dialog.openFolder();
     if (result) {
       setMany({ wallpaperPath: result, firstRun: false });
     }
   };
 
   const handleAddImages = async () => {
-    const result = await window.electronAPI.dialog.openImages();
+    const result = await desktop.dialog.openImages();
     if (result && result.length > 0) {
       const current = config.extraImages || [];
       const merged = [...new Set([...current, ...result])];
@@ -16,7 +18,7 @@ export default function WelcomeDialog({ config, setConfig, setMany }) {
   };
 
   const handleAddVideos = async () => {
-    const result = await window.electronAPI.dialog.openVideos();
+    const result = await desktop.dialog.openVideos();
     if (result && result.length > 0) {
       const current = config.extraVideos || [];
       const merged = [...new Set([...current, ...result])];

@@ -11,6 +11,7 @@ import WelcomeDialog from './WelcomeDialog';
 import PreviewBox from './PreviewBox';
 import { useConfig } from '../hooks/useConfig';
 import { getTheme, normalizeThemeId } from '../data/clockThemes';
+import { desktop } from '../desktop';
 
 const GPU_LABELS = { 1: 'GPU 0', 2: 'GPU 低', 3: 'GPU 高' };
 
@@ -78,14 +79,14 @@ export default function SettingsApp() {
         <div className="settings-titlebar-controls">
           <button
             className="titlebar-btn titlebar-btn-minimize"
-            onClick={() => window.electronAPI?.windowMinimize?.()}
+            onClick={() => desktop.windowMinimize()}
             title="最小化"
           >
             ─
           </button>
           <button
             className="titlebar-btn titlebar-btn-close"
-            onClick={() => window.close()}
+            onClick={() => desktop.windowClose()}
             title="关闭"
           >
             ✕
@@ -120,7 +121,7 @@ export default function SettingsApp() {
                 </div>
                 <button
                   className="macos-btn macos-btn-primary settings-preview-fullscreen"
-                  onClick={() => window.electronAPI?.startPreview?.()}
+                  onClick={() => desktop.startPreview()}
                 >
                   全屏预览
                 </button>

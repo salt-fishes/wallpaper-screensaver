@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { desktop } from '../desktop';
 
 const ConfigContext = createContext(null);
 
@@ -6,7 +7,7 @@ export function ConfigProvider({ children }) {
   const [config, setConfigState] = useState(null);
 
   useEffect(() => {
-    const api = window.electronAPI?.config;
+    const api = desktop.config;
     if (!api) return undefined;
 
     let mounted = true;
@@ -28,13 +29,13 @@ export function ConfigProvider({ children }) {
   }, []);
 
   const setConfig = useCallback(async (key, value) => {
-    const next = await window.electronAPI.config.set(key, value);
+    const next = await desktop.config.set(key, value);
     setConfigState(next);
     return next;
   }, []);
 
   const setMany = useCallback(async (obj) => {
-    const next = await window.electronAPI.config.setMany(obj);
+    const next = await desktop.config.setMany(obj);
     setConfigState(next);
     return next;
   }, []);

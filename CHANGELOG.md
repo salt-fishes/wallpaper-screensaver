@@ -1,5 +1,20 @@
 # 更新记录
 
+## v4.0.2 — 2026-12-15
+
+### 重构
+
+- 桌面外壳从 Electron 完整迁移到 MyGo（Go + 系统 WebView2）：移除 Electron 主进程、preload、electron-builder 与 electron-store 依赖，前端改为通过生成的类型化 Go 绑定访问桌面能力。
+- 首次启动自动导入旧 Electron 配置（`%APPDATA%\wallpaper-screensaver\wallpaper-screensaver-config.json`）并迁移主题；自动清理旧 Electron 写入的开机自启注册表项。
+- Windows 10 需要安装 Microsoft Edge WebView2 Runtime（Windows 11 已自带）。
+- 托盘交互调整为单击打开设置、右键显示菜单。
+
+### 改进
+
+- 8 套主题移除整屏压暗底色与纸面填充，壁纸不再被遮挡；孔版、字范、标本、卷轴改用纸色文字与透明线框，保留原有构图与装饰。
+- 智能配色直接按壁纸实际亮度计算，不再模拟纸面或整屏底色。
+- 升级时自动把纸面主题仍在使用的旧深色默认主色迁移为纸色；自定义主色保持不变。
+
 ## v4.0.1 — 2026-12-04
 
 ### 破坏性变更

@@ -225,7 +225,7 @@ export default function ScreensaverView({
           color={effectiveColor}
           textStyle={finalTextStyle}
           style={finalContainerStyle}
-          className={`${config?.performanceMode ? 'performance-mode' : ''} ${config?.autoColor && auto?.scrim ? 'auto-scrim' : ''} ${config?.autoColor && auto?.opaque ? 'auto-no-shadow' : ''}`.trim()}
+          className={`${config?.performanceMode ? 'performance-mode' : ''} ${config?.autoColor && auto?.scrim ? 'auto-scrim' : ''}`.trim()}
           clockRef={clockRef}
           onMouseDown={onClockMouseDown}
           dragging={dragging}

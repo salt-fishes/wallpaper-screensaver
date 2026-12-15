@@ -10,12 +10,18 @@ permissions:
   contents: read
 
 jobs:
-  renderer:
-    name: Renderer build
+  build:
+    name: MyGo build
     runs-on: windows-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
 
       - name: Setup Node.js
         uses: actions/setup-node@v5
@@ -24,16 +30,19 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
-
-      - name: Syntax check main process
         run: |
-          node --check main.js
-          node --check preload.js
-          node --check src/main/config.js
-          node --check src/main/idleDetector.js
-          node --check src/main/fullscreenDetector.js
-          node --check src/main/autoLaunch.js
+          npm ci
+          go mod download
 
-      - name: Build renderer
-        run: npm run build
+      - name: Vet and test Go code
+        run: |
+          go vet ./...
+          go test ./...
+
+      - name: Check generated bindings
+        run: |
+          go tool mygo generate
+          git diff --exit-code -- src/mygo.ts
+
+      - name: Build app (without installer)
+        run: go tool mygo build -skip-installer

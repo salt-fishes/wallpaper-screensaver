@@ -6,12 +6,11 @@ dist/
 dist-out/
 dist-installer/
 dist-installer-new/
+dist-mygo/
+.mygo/
 out/
 coverage/
 .vite/
-
-# Electron
-release/
 
 # Logs
 *.log

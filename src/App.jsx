@@ -3,6 +3,7 @@ import { WindowProvider, useWindow } from './renderer/contexts/WindowContext';
 import { ConfigProvider } from './renderer/contexts/ConfigContext';
 import SettingsApp from './renderer/settings/SettingsApp';
 import ScreensaverApp from './renderer/screensaver/ScreensaverApp';
+import { desktop } from './renderer/desktop';
 import './renderer/styles/macOS.css';
 
 // 错误边界 — 捕获渲染错误，防止白屏
@@ -80,7 +81,7 @@ function App() {
   useEffect(() => {
     // 等待配置加载完成
     let mounted = true;
-    window.electronAPI?.config?.get()?.then(() => {
+    desktop.config.get().then(() => {
       if (mounted) setReady(true);
     })?.catch(() => {
       // 如果获取配置失败，仍然显示界面

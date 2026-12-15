@@ -4,6 +4,8 @@
    · 字号统一使用容器查询单位 cqw，缩略图与全屏保持同一比例
    · 每套主题自行定义 --clock-dim（次级文字）与 --clock-accent（强调色）
    · 自动配色时 ScreensaverView 会把这两个变量覆盖为选出的黑/白
+   · 主题只绘制文字、线条与装饰，不铺整屏底色或纸面，壁纸始终完整可见
+   · 纸面主题把纸色转为字色，用透明线框保留原有版式
    ========================================================================== */
 
 .clock-container {
@@ -51,6 +53,20 @@
 .clock-mark {
   position: relative;
   z-index: 2;
+}
+
+/* 透明构图下文字直接压在壁纸上：给次级文字一层低强度深色描边，
+   亮色壁纸上也能保持可读；主题自己的 text-shadow 优先级更高。 */
+:where(.clock-container) .clock-kicker,
+:where(.clock-container) .clock-label,
+:where(.clock-container) .clock-date,
+:where(.clock-container) .clock-lunar,
+:where(.clock-container) .clock-weather,
+:where(.clock-container) .clock-quote,
+:where(.clock-container) .clock-battery,
+:where(.clock-container) .clock-countdown-item,
+:where(.clock-container) .clock-footer {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 12px rgba(0, 0, 0, 0.4);
 }
 
 /* 时间的基础结构：主数字 + 秒 + 午别 */
@@ -102,12 +118,6 @@
 /* ==========================================================================
    GRID — 瑞士网格 / 深色照片
    ========================================================================== */
-.theme-backdrop-grid {
-  background:
-    linear-gradient(180deg, rgba(4, 8, 14, 0.66) 0%, rgba(4, 8, 14, 0.32) 42%, rgba(4, 8, 14, 0.72) 100%),
-    radial-gradient(ellipse at 18% 8%, rgba(84, 126, 170, 0.16), transparent 58%);
-}
-
 .clock-theme-grid {
   width: 85.2%;
   padding: 0;
@@ -188,7 +198,7 @@
   letter-spacing: -0.072em;
   white-space: nowrap;
   color: var(--text-color);
-  text-shadow: 0 2px 26px rgba(0, 0, 0, 0.3);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 1.4cqw rgba(0, 0, 0, 0.5), 0 4px 30px rgba(0, 0, 0, 0.3);
 }
 
 .clock-theme-grid .clock-time-seconds {
@@ -269,14 +279,8 @@
 }
 
 /* ==========================================================================
-   CINEMA — 黑底红字 / 片尾字幕
+   CINEMA — 红色片头 / 片尾字幕
    ========================================================================== */
-.theme-backdrop-cinema {
-  background:
-    radial-gradient(ellipse at 72% 30%, rgba(92, 28, 64, 0.24), transparent 58%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.93) 100%);
-}
-
 .theme-backdrop-cinema::after {
   content: "";
   position: absolute;
@@ -335,6 +339,7 @@
   line-height: 1;
   letter-spacing: -0.04em;
   color: var(--clock-dim);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 12px rgba(0, 0, 0, 0.4);
 }
 
 .clock-theme-cinema .clock-kicker-sub {
@@ -354,6 +359,7 @@
   line-height: 1.15;
   letter-spacing: -0.03em;
   color: var(--clock-dim);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 12px rgba(0, 0, 0, 0.4);
 }
 
 .clock-theme-cinema .clock-label-sub {
@@ -373,7 +379,7 @@
   line-height: 0.78;
   color: var(--text-color);
   font-family: "Bahnschrift Condensed", "Bahnschrift", "Arial Narrow", "Segoe UI", sans-serif;
-  text-shadow: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 1.2cqw rgba(0, 0, 0, 0.45);
 }
 
 .clock-theme-cinema .clock-time-main {
@@ -462,11 +468,6 @@
 /* ==========================================================================
    HORIZON — 太阳圆盘 / 地平线
    ========================================================================== */
-.theme-backdrop-horizon {
-  background:
-    linear-gradient(180deg, rgba(20, 10, 14, 0.48) 0%, rgba(20, 10, 14, 0.14) 38%, rgba(20, 10, 14, 0.74) 100%);
-}
-
 .clock-theme-horizon {
   width: 68%;
   padding: 0;
@@ -519,7 +520,7 @@
   letter-spacing: 0.035em;
   white-space: nowrap;
   color: var(--text-color);
-  text-shadow: 0 2px 22px rgba(30, 8, 8, 0.62), 0 0 58px rgba(255, 170, 100, 0.22);
+  text-shadow: 0 1px 2px rgba(20, 6, 8, 0.6), 0 2px 22px rgba(30, 8, 8, 0.62), 0 0 58px rgba(255, 170, 100, 0.22);
 }
 
 .clock-theme-horizon .clock-time-seconds {
@@ -546,7 +547,7 @@
   white-space: nowrap;
   color: var(--clock-dim);
   opacity: 0.85;
-  text-shadow: 0 1px 12px rgba(40, 10, 10, 0.55);
+  text-shadow: 0 1px 2px rgba(40, 10, 10, 0.55), 0 1px 12px rgba(40, 10, 10, 0.55);
 }
 
 .clock-theme-horizon .clock-info {
@@ -603,12 +604,6 @@
 /* ==========================================================================
    RISO — 双色孔版 / 纸张与错位
    ========================================================================== */
-.theme-backdrop-riso {
-  background:
-    radial-gradient(ellipse at 78% 18%, rgba(255, 79, 139, 0.16), transparent 54%),
-    linear-gradient(135deg, rgba(16, 18, 22, 0.82), rgba(24, 20, 20, 0.88));
-}
-
 .clock-theme-riso {
   width: 84%;
   aspect-ratio: 1.923;
@@ -624,12 +619,10 @@
   row-gap: 0;
   padding: 3.2cqw 3.4cqw 2.4cqw;
   text-align: left;
-  background: #f4ead8;
-  color: #183c8f;
-  border: 2px solid #183c8f;
-  box-shadow: 1.1cqw 1.1cqw 0 #ff4f8b;
-  --clock-dim: #183c8f;
-  --clock-accent: #d92f6e;
+  color: var(--clock-dim);
+  border: 2px solid color-mix(in srgb, var(--clock-dim) 72%, transparent);
+  --clock-dim: var(--text-color, #f4ead8);
+  --clock-accent: #ff6f9c;
 }
 
 .clock-theme-riso .clock-deco {
@@ -640,7 +633,6 @@
   height: 29cqw;
   border-radius: 50%;
   opacity: 0.5;
-  mix-blend-mode: multiply;
   background:
     repeating-radial-gradient(circle at 50% 50%, rgba(255, 79, 139, 0.55) 0 2px, transparent 2px 7px),
     radial-gradient(circle at 50% 50%, rgba(255, 79, 139, 0.9) 0 42%, transparent 43%);
@@ -652,7 +644,7 @@
   align-items: center;
   gap: 1.2cqw;
   padding-bottom: 1.2cqw;
-  border-bottom: 2px solid #183c8f;
+  border-bottom: 2px solid color-mix(in srgb, var(--clock-dim) 60%, transparent);
   font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
   font-size: clamp(9px, 0.8cqw, 18px);
   font-weight: 600;
@@ -684,7 +676,7 @@
   letter-spacing: -0.055em;
   white-space: nowrap;
   color: var(--text-color);
-  text-shadow: 0.45cqw 0.45cqw 0 #ff4f8b;
+  text-shadow: 0.45cqw 0.45cqw 0 #ff4f8b, 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 1.2cqw rgba(0, 0, 0, 0.45);
 }
 
 .clock-theme-riso .clock-time-seconds {
@@ -692,7 +684,7 @@
   font-weight: 500;
   letter-spacing: -0.02em;
   color: #ff4f8b;
-  text-shadow: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 10px rgba(0, 0, 0, 0.4);
 }
 
 .clock-theme-riso .clock-time-ampm {
@@ -700,7 +692,7 @@
   font-size: 0.24em;
   font-weight: 700;
   letter-spacing: 0.08em;
-  text-shadow: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 10px rgba(0, 0, 0, 0.4);
 }
 
 .clock-theme-riso .clock-date {
@@ -715,7 +707,7 @@
   font-size: clamp(10px, 0.95cqw, 20px);
   font-weight: 600;
   letter-spacing: 0.1em;
-  box-shadow: 0.3cqw 0.3cqw 0 rgba(24, 60, 143, 0.25);
+  box-shadow: 0.3cqw 0.3cqw 0 rgba(0, 0, 0, 0.28);
 }
 
 .clock-theme-riso .clock-info {
@@ -755,7 +747,7 @@
   gap: 1cqw;
   margin-top: 1.8cqw;
   padding-top: 1.2cqw;
-  border-top: 2px solid #183c8f;
+  border-top: 2px solid color-mix(in srgb, var(--clock-dim) 60%, transparent);
   font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
   font-size: clamp(8px, 0.7cqw, 16px);
   letter-spacing: 0.16em;
@@ -770,11 +762,6 @@
 /* ==========================================================================
    SPECIMEN — 字体样本 / 基线网格
    ========================================================================== */
-.theme-backdrop-specimen {
-  background:
-    linear-gradient(180deg, rgba(22, 22, 20, 0.78), rgba(30, 30, 26, 0.88));
-}
-
 .clock-theme-specimen {
   width: 84%;
   aspect-ratio: 2 / 1;
@@ -789,19 +776,17 @@
     "footer";
   padding: 3cqw 3.4cqw 2.4cqw;
   text-align: left;
-  background: #efece4;
-  color: #161616;
-  border: 1px solid rgba(0, 0, 0, 0.28);
-  box-shadow: 0 2.4cqw 6cqw rgba(0, 0, 0, 0.28);
-  --clock-dim: #161616;
-  --clock-accent: #8a2f24;
+  color: var(--clock-dim);
+  border: 1px solid color-mix(in srgb, var(--clock-dim) 45%, transparent);
+  --clock-dim: var(--text-color, #f2efe6);
+  --clock-accent: #e6a18c;
 }
 
 .clock-theme-specimen .clock-deco {
   background-image: repeating-linear-gradient(
     to bottom,
-    rgba(22, 22, 22, 0.09) 0,
-    rgba(22, 22, 22, 0.09) 1px,
+    color-mix(in srgb, var(--clock-dim) 14%, transparent) 0,
+    color-mix(in srgb, var(--clock-dim) 14%, transparent) 1px,
     transparent 1px,
     transparent 1.5cqw
   );
@@ -818,7 +803,7 @@
   line-height: 0.8;
   letter-spacing: -0.08em;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(22, 22, 22, 0.13);
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--clock-dim) 18%, transparent);
 }
 
 .clock-theme-specimen .clock-kicker {
@@ -827,7 +812,7 @@
   align-items: baseline;
   gap: 1.4cqw;
   padding-bottom: 0.8cqw;
-  border-bottom: 2px solid #161616;
+  border-bottom: 2px solid color-mix(in srgb, var(--clock-dim) 60%, transparent);
   font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
   font-size: clamp(9px, 0.76cqw, 17px);
   font-weight: 600;
@@ -853,7 +838,7 @@
   letter-spacing: -0.05em;
   white-space: nowrap;
   color: var(--text-color);
-  text-shadow: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 1.2cqw rgba(0, 0, 0, 0.5);
 }
 
 .clock-theme-specimen .clock-time-seconds {
@@ -876,8 +861,8 @@
 .clock-theme-specimen .clock-date {
   grid-area: date;
   padding: 1cqw 0;
-  border-top: 1px solid rgba(22, 22, 22, 0.65);
-  border-bottom: 1px solid rgba(22, 22, 22, 0.35);
+  border-top: 1px solid color-mix(in srgb, var(--clock-dim) 55%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--clock-dim) 30%, transparent);
   font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
   font-size: clamp(9px, 0.82cqw, 18px);
   font-weight: 500;
@@ -924,7 +909,7 @@
   grid-column: 1 / -1;
   margin-top: 0.4cqw;
   padding-left: 1cqw;
-  border-left: 2px solid #161616;
+  border-left: 2px solid color-mix(in srgb, var(--clock-dim) 60%, transparent);
   font-family: Georgia, "Times New Roman", "Noto Serif SC", serif;
   font-size: clamp(12px, 1.15cqw, 26px);
   font-style: italic;
@@ -949,7 +934,7 @@
   gap: 1cqw;
   margin-top: 1.2cqw;
   padding-top: 0.8cqw;
-  border-top: 1px solid rgba(22, 22, 22, 0.5);
+  border-top: 1px solid color-mix(in srgb, var(--clock-dim) 45%, transparent);
   font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
   font-size: clamp(8px, 0.65cqw, 15px);
   letter-spacing: 0.18em;
@@ -963,14 +948,8 @@
 }
 
 /* ==========================================================================
-   HERBARIUM — 植物标本 / 椭圆纸框
+   HERBARIUM — 植物标本 / 椭圆墨线
    ========================================================================== */
-.theme-backdrop-herbarium {
-  background:
-    radial-gradient(ellipse at 50% 38%, rgba(58, 66, 44, 0.28), transparent 62%),
-    linear-gradient(180deg, rgba(18, 20, 14, 0.82), rgba(11, 13, 9, 0.9));
-}
-
 .clock-theme-herbarium {
   width: 72%;
   aspect-ratio: 1.754;
@@ -980,16 +959,14 @@
   justify-content: center;
   padding: 3cqw 4cqw;
   text-align: center;
-  background: #f3ecdb;
-  color: #2f3a2a;
-  box-shadow: 0 2.4cqw 6cqw rgba(0, 0, 0, 0.3);
-  --clock-dim: #2f3a2a;
-  --clock-accent: #7a4a2a;
+  color: var(--clock-dim);
+  --clock-dim: var(--text-color, #f1ebdd);
+  --clock-accent: #e7be8c;
 }
 
 .clock-theme-herbarium .clock-deco {
   inset: 2.2cqw;
-  border: 1px solid rgba(47, 58, 42, 0.5);
+  border: 1px solid color-mix(in srgb, var(--clock-dim) 55%, transparent);
   border-radius: 50%;
 }
 
@@ -997,7 +974,7 @@
   content: "";
   position: absolute;
   inset: 0.8cqw;
-  border: 1px solid rgba(47, 58, 42, 0.24);
+  border: 1px solid color-mix(in srgb, var(--clock-dim) 30%, transparent);
   border-radius: 50%;
 }
 
@@ -1008,8 +985,8 @@
   bottom: 2cqw;
   width: 13cqw;
   height: 27cqw;
-  opacity: 0.34;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 260'%3E%3Cg fill='none' stroke='%235b6b4a' stroke-width='1.2'%3E%3Cpath d='M62 252V34'/%3E%3Cpath d='M62 62C44 58 30 44 27 24c20 2 33 15 35 38Z'/%3E%3Cpath d='M62 96c18-4 32-18 35-38-20 2-33 15-35 38Z'/%3E%3Cpath d='M62 128C42 124 28 108 26 88c21 2 34 17 36 40Z'/%3E%3Cpath d='M62 160c20-4 34-20 37-40-21 2-35 17-37 40Z'/%3E%3Cpath d='M62 192c-18-4-31-18-34-38 20 2 32 16 34 38Z'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.5;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 260'%3E%3Cg fill='none' stroke='%23c7d3b6' stroke-width='1.2'%3E%3Cpath d='M62 252V34'/%3E%3Cpath d='M62 62C44 58 30 44 27 24c20 2 33 15 35 38Z'/%3E%3Cpath d='M62 96c18-4 32-18 35-38-20 2-33 15-35 38Z'/%3E%3Cpath d='M62 128C42 124 28 108 26 88c21 2 34 17 36 40Z'/%3E%3Cpath d='M62 160c20-4 34-20 37-40-21 2-35 17-37 40Z'/%3E%3Cpath d='M62 192c-18-4-31-18-34-38 20 2 32 16 34 38Z'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .clock-theme-herbarium .clock-kicker {
@@ -1036,7 +1013,7 @@
   letter-spacing: 0.02em;
   white-space: nowrap;
   color: var(--text-color);
-  text-shadow: 0 1px 0 rgba(255, 248, 232, 0.6);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 1.2cqw rgba(0, 0, 0, 0.45);
 }
 
 .clock-theme-herbarium .clock-time-seconds {
@@ -1070,7 +1047,7 @@
   width: 62%;
   margin-top: 3cqw;
   padding-top: 1.4cqw;
-  border-top: 1px solid rgba(47, 58, 42, 0.35);
+  border-top: 1px solid color-mix(in srgb, var(--clock-dim) 35%, transparent);
   font-size: clamp(10px, 0.95cqw, 20px);
   letter-spacing: 0.1em;
   color: var(--clock-dim);
@@ -1114,22 +1091,14 @@
 /* ==========================================================================
    SCROLL — 立轴 / 竖排日期与印章
    ========================================================================== */
-.theme-backdrop-scroll {
-  background:
-    radial-gradient(ellipse at 50% 44%, rgba(120, 76, 48, 0.2), transparent 58%),
-    linear-gradient(180deg, rgba(20, 12, 8, 0.84), rgba(9, 6, 4, 0.92));
-}
-
 .clock-theme-scroll {
   width: 26%;
   aspect-ratio: 0.588;
   padding: 5cqw 3.5cqw;
   justify-content: flex-start;
-  background: #f1e7d0;
-  color: #1d1a16;
-  box-shadow: 0 1.6cqw 4.4cqw rgba(0, 0, 0, 0.46);
-  --clock-dim: #1d1a16;
-  --clock-accent: #a33a2a;
+  color: var(--clock-dim);
+  --clock-dim: var(--text-color, #f1e7d0);
+  --clock-accent: #e07a5f;
 }
 
 .clock-theme-scroll .clock-deco::before,
@@ -1158,8 +1127,8 @@
   background: linear-gradient(
     180deg,
     transparent,
-    rgba(29, 26, 22, 0.12) 18%,
-    rgba(29, 26, 22, 0.12) 82%,
+    color-mix(in srgb, var(--clock-dim) 18%, transparent) 18%,
+    color-mix(in srgb, var(--clock-dim) 18%, transparent) 82%,
     transparent
   );
 }
@@ -1187,8 +1156,8 @@
   white-space: nowrap;
   color: var(--text-color);
   padding-bottom: 2cqw;
-  border-bottom: 1px solid rgba(29, 26, 22, 0.38);
-  text-shadow: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--clock-dim) 38%, transparent);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 1.2cqw rgba(0, 0, 0, 0.45);
 }
 
 .clock-theme-scroll .clock-time-seconds {
@@ -1283,12 +1252,6 @@
 /* ==========================================================================
    ORBIT — 轨道环 / 星图
    ========================================================================== */
-.theme-backdrop-orbit {
-  background:
-    radial-gradient(ellipse at 50% 42%, rgba(36, 58, 94, 0.34), transparent 62%),
-    linear-gradient(180deg, rgba(2, 5, 10, 0.8), rgba(3, 7, 12, 0.66));
-}
-
 .theme-backdrop-orbit::after {
   content: "";
   position: absolute;
@@ -1392,7 +1355,7 @@
   letter-spacing: 0.02em;
   white-space: nowrap;
   color: var(--text-color);
-  text-shadow: 0 0 2.4cqw rgba(150, 190, 255, 0.22);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 1.4cqw rgba(0, 0, 0, 0.55), 0 0 2.4cqw rgba(150, 190, 255, 0.22);
 }
 
 .clock-theme-orbit .clock-time-seconds {

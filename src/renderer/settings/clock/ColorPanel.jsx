@@ -10,7 +10,7 @@ export default function ColorPanel({ config, setConfig }) {
       <ClockSection title="文字颜色">
         <ToggleRow
           label="智能配色"
-          hint="根据壁纸或纸面亮度自动选择深色或浅色文字"
+          hint="根据壁纸亮度自动选择深色或浅色文字"
           checked={config.autoColor || false}
           onChange={(v) => setConfig('autoColor', v)}
         />
@@ -46,8 +46,8 @@ export default function ColorPanel({ config, setConfig }) {
           <span className="clock-muted-value">主题自带</span>
         </ClockRow>
         <div className="clock-theme-note">
-          深色、纸张、椭圆框、轨道环等背景由主题 CSS 绘制，不跟随壁纸滤镜；
-          智能配色会按纸面或整屏底色计算对比度。
+          主题只绘制文字、线条与装饰，不再铺整屏底色或纸面，壁纸始终完整可见；
+          智能配色会直接按壁纸实际亮度计算对比度。
         </div>
       </ClockSection>
     </div>

@@ -30,4 +30,12 @@ if (fs.existsSync(lockPath)) {
   fs.writeFileSync(lockPath, `${JSON.stringify(lock, null, 2)}\n`, 'utf8');
 }
 
+// MyGo reads its app version from mygo.json.
+const mygoConfigPath = path.join(__dirname, 'mygo.json');
+if (fs.existsSync(mygoConfigPath)) {
+  const mygoConfig = readJson(mygoConfigPath);
+  mygoConfig.version = pkg.version;
+  fs.writeFileSync(mygoConfigPath, `${JSON.stringify(mygoConfig, null, 2)}\n`, 'utf8');
+}
+
 console.log(`Version bumped: ${oldVersion} -> ${pkg.version}`);

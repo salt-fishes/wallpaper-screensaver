@@ -47,7 +47,7 @@ export const CLOCK_THEMES = [
   {
     id: 'cinema',
     name: '片头',
-    desc: '黑底红字，片尾字幕式排布',
+    desc: '红字片头，片尾字幕式排布',
     tier: 2,
     preview: { bg: 'linear-gradient(135deg, #2a0d16 0%, #12060a 54%, #050304 100%)' },
     visual: { clockColor: '#D33A2C' },
@@ -80,8 +80,8 @@ export const CLOCK_THEMES = [
     name: '孔版',
     desc: '双色套印，错位与网点',
     tier: 2,
-    preview: { bg: 'linear-gradient(135deg, #f0e2cc 0%, #e7b9c0 46%, #173a86 100%)' },
-    visual: { clockColor: '#183C8F' },
+    preview: { bg: 'linear-gradient(135deg, #2a1b2e 0%, #4a2038 46%, #173a86 100%)' },
+    visual: { clockColor: '#F4EAD8' },
     layout: { clockPosition: { x: 0.5, y: 0.5 } },
     labels: {
       kicker: 'RISOGRAPH / EDITION 02',
@@ -94,8 +94,8 @@ export const CLOCK_THEMES = [
     name: '字范',
     desc: '字体样本，基线网格与批注',
     tier: 1,
-    preview: { bg: 'linear-gradient(135deg, #d9d6cc 0%, #efece4 52%, #b8b4a8 100%)' },
-    visual: { clockColor: '#161616' },
+    preview: { bg: 'linear-gradient(135deg, #3a3832 0%, #26241f 55%, #141311 100%)' },
+    visual: { clockColor: '#F2EFE6' },
     layout: { clockPosition: { x: 0.5, y: 0.5 } },
     labels: {
       kicker: 'TYPE SPECIMEN / No. 042',
@@ -107,10 +107,10 @@ export const CLOCK_THEMES = [
   {
     id: 'herbarium',
     name: '标本',
-    desc: '植物标本，椭圆框与纸标签',
+    desc: '植物标本，椭圆墨线与植物线稿',
     tier: 2,
-    preview: { bg: 'linear-gradient(135deg, #4c5440 0%, #8c8a66 46%, #2d2a1f 100%)' },
-    visual: { clockColor: '#2F3A2A' },
+    preview: { bg: 'linear-gradient(135deg, #3c4434 0%, #5c5a44 46%, #1f1d16 100%)' },
+    visual: { clockColor: '#F1EBDD' },
     layout: { clockPosition: { x: 0.5, y: 0.5 } },
     labels: {
       kicker: 'HERBARIUM / 标本',
@@ -122,10 +122,10 @@ export const CLOCK_THEMES = [
   {
     id: 'scroll',
     name: '卷轴',
-    desc: '立轴宣纸，竖排日期与印章',
+    desc: '立轴轮廓，竖排日期与印章',
     tier: 2,
     preview: { bg: 'linear-gradient(135deg, #3d2c20 0%, #241a14 54%, #120d0a 100%)' },
-    visual: { clockColor: '#1D1A16' },
+    visual: { clockColor: '#F1E7D0' },
     layout: { clockPosition: { x: 0.5, y: 0.5 } },
     labels: {
       kicker: '卷轴 / SCROLL',

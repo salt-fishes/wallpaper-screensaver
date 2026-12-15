@@ -190,7 +190,7 @@
   pointer-events: none;
 }
 
-/* 主题整屏底色：位于壁纸与时钟之间，不影响壁纸滤镜与 Ken Burns。 */
+/* 主题整屏装饰层：透明，只承载颗粒、星点与边框等不遮挡壁纸的元素。 */
 .clock-backdrop {
   position: absolute;
   inset: 0;
@@ -422,15 +422,4 @@
     0 0 2px rgba(255, 255, 255, 0.9),
     0 0 10px rgba(255, 255, 255, 0.7),
     0 2px 24px rgba(255, 255, 255, 0.55) !important;
-}
-
-/* 实底浅色面板（羊皮纸）上不需要额外阴影 */
-.clock-container.auto-no-shadow .clock-time,
-.clock-container.auto-no-shadow .clock-date,
-.clock-container.auto-no-shadow .clock-lunar,
-.clock-container.auto-no-shadow .clock-weather,
-.clock-container.auto-no-shadow .clock-quote,
-.clock-container.auto-no-shadow .clock-battery,
-.clock-container.auto-no-shadow .clock-countdown-item {
-  text-shadow: none !important;
 }
